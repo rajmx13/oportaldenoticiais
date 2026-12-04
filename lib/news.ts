@@ -1,0 +1,140 @@
+// Coleta de notícias no servidor: RSS + Google News RSS, sem inventar notícias.
+// Parser: rss-parser (lib leve). Cache em memória com TTL de 60 min.
+// Nenhuma API com chave é chamada pelo navegador: tudo passa por /api/news.
+import Parser from "rss-parser";
+import { CACHE_TTL_MS, type Category } from "./config";
+import { DEFAULT_SOURCES, type NewsSource } from "./sources";
+
+export interface NewsItem {
+  id: string;
+  title: string;
+  summary: string;
+  source: string;
+  category: Category;
+  publishedAt: string;
+  link: string;
+  image?: string;
+  isOpinion?: boolean;
+  groupId?: string; // coberturas do mesmo fato compartilham o groupId
+}
+
+export interface CollectionLog {
+  at: string;
+  category: string;
+  fetched: number;
+  errors: string[];
+}
+
+const parser = new Parser({
+  timeout: 10000,
+  headers: { "User-Agent": "GiroNews/1.0 (+https://www.gironews.com.br)" },
+  customFields: { item: [["media:content", "mediaContent", { keepArray: true }], ["media:thumbnail", "mediaThumbnail"]] },
+});
+
+interface CacheEntry { items: NewsItem[]; fetchedAt: string; logs: CollectionLog[]; }
+let cache: CacheEntry | null = null;
+let inFlight: Promise<CacheEntry> | null = null;
+
+function normalizeTitle(t: string): string {
+  return t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+}
+function stripHtml(s: string): string {
+  return s.replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/\s+/g, " ").trim();
+}
+function extractImage(item: Record<string, unknown>): string | undefined {
+  const enc = item.enclosure as { url?: string } | undefined;
+  if (enc?.url && /\.(jpe?g|png|webp)/i.test(enc.url)) return enc.url;
+  const mc = item.mediaContent as Array<{ $?: { url?: string } }> | undefined;
+  const url = mc?.[0]?.$?.url;
+  if (url) return url;
+  const content = typeof item["content:encoded"] === "string" ? item["content:encoded"] : typeof item.content === "string" ? item.content : "";
+  const m = content.match(/<img[^>]+src=["']([^"']+)["']/i);
+  return m?.[1];
+}
+const OPINION_RE = /(opini[aã]o|artigo|coluna|editorial|an[aá]lise)/i;
+
+async function fetchSource(source: NewsSource): Promise<{ items: NewsItem[]; error?: string }> {
+  try {
+    const feed = await parser.parseURL(source.url);
+    const items: NewsItem[] = (feed.items ?? []).slice(0, 20).map((it, i) => {
+      const title = stripHtml(it.title ?? "").trim();
+      const summary = stripHtml(it.contentSnippet ?? it.content ?? "").slice(0, 280);
+      return {
+        id: `${source.id}-${i}-${Buffer.from(it.link ?? title).toString("base64").slice(0, 16)}`,
+        title,
+        summary,
+        source: source.name,
+        category: source.category,
+        publishedAt: it.isoDate ?? it.pubDate ?? new Date().toISOString(),
+        link: it.link ?? "",
+        image: extractImage(it as unknown as Record<string, unknown>),
+        isOpinion: OPINION_RE.test(`${it.categories?.join(" ") ?? ""} ${title}`),
+      };
+    }).filter((n) => n.title && n.link);
+    return { items };
+  } catch (e) {
+    return { items: [], error: `${source.name}: ${e instanceof Error ? e.message : "falha na coleta"}` };
+  }
+}
+
+export function dedupeAndGroup(items: NewsItem[]): NewsItem[] {
+  const seen = new Map<string, NewsItem>();
+  const groups = new Map<string, string>();
+  for (const item of items) {
+    // Deduplica por título similar (primeiras 8 palavras normalizadas).
+    const key = normalizeTitle(item.title).split(" ").slice(0, 8).join(" ");
+    const existing = seen.get(key);
+    if (existing) {
+      // Agrupa coberturas do mesmo fato: mantém a mais recente como principal.
+      const gid = existing.groupId ?? existing.id;
+      item.groupId = gid; existing.groupId = gid;
+      groups.set(gid, gid);
+      if (new Date(item.publishedAt) > new Date(existing.publishedAt)) {
+        seen.set(key, { ...item, groupId: gid });
+      }
+      continue;
+    }
+    seen.set(key, item);
+  }
+  return [...seen.values()].sort((a, b) => +new Date(b.publishedAt) - +new Date(a.publishedAt));
+}
+
+export function prioritizeLast24h(items: NewsItem[]): NewsItem[] {
+  const cutoff = Date.now() - 24 * 60 * 60 * 1000;
+  const recent = items.filter((i) => +new Date(i.publishedAt) >= cutoff);
+  const older = items.filter((i) => +new Date(i.publishedAt) < cutoff);
+  return [...recent, ...older];
+}
+
+export async function collectNews(sources: NewsSource[] = DEFAULT_SOURCES): Promise<CacheEntry> {
+  if (cache && Date.now() - +new Date(cache.fetchedAt) < CACHE_TTL_MS) return cache;
+  if (inFlight) return inFlight;
+  inFlight = (async () => {
+    const active = sources.filter((s) => s.active);
+    const results = await Promise.all(active.map(fetchSource));
+    const all = results.flatMap((r) => r.items);
+    const errors = results.flatMap((r) => (r.error ? [r.error] : []));
+    const deduped = prioritizeLast24h(dedupeAndGroup(all));
+    const logs: CollectionLog[] = active.map((s, i) => ({
+      at: new Date().toISOString(),
+      category: s.category,
+      fetched: results[i]?.items.length ?? 0,
+      errors: results[i]?.error ? [results[i]!.error!] : [],
+    }));
+    cache = { items: deduped, fetchedAt: new Date().toISOString(), logs };
+    inFlight = null;
+    return cache;
+  })();
+  return inFlight;
+}
+
+export async function getNews(category?: Category): Promise<{ items: NewsItem[]; fetchedAt: string; logs: CollectionLog[] }> {
+  const data = await collectNews();
+  const items = category ? data.items.filter((i) => i.category === category || (category === "Destaques" && true)) : data.items;
+  return { items, fetchedAt: data.fetchedAt, logs: data.logs };
+}
+
+export function invalidateCache() { cache = null; }
+export function getCacheStatus() {
+  return { cached: !!cache, fetchedAt: cache?.fetchedAt ?? null, count: cache?.items.length ?? 0, logs: cache?.logs ?? [] };
+}

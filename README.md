@@ -1,0 +1,75 @@
+# GIRO NEWS — Informação em Tempo Real
+
+Portal de notícias do Brasil e do mundo, com foco na Bahia e em **Jacobina-BA**.
+Next.js (App Router) + React + TypeScript + Tailwind CSS + componentes no estilo Shadcn/UI (componentes próprios com Tailwind, sem CLI do shadcn).
+
+> **Nome alterável:** edite `NEXT_PUBLIC_SITE_NAME` no `.env.local` ou o fallback em `lib/config.ts`.
+
+## O que já funciona sem chaves
+
+- **Notícias reais via RSS / Google News RSS** (`lib/news.ts`, `app/api/news/route.ts`): G1, Agência Brasil, CNN Brasil, BBC News Brasil, UOL, Folha, Estadão, Poder360, InfoMoney, BBC News, Reuters, AP, Al Jazeera, Deutsche Welle, The Guardian, France 24, G1 Bahia, Bahia Notícias, Correio 24h, A Tarde e Google News (Jacobina, Polícia, etc.). Nenhuma notícia é inventada — tudo vem das fontes, com link original.
+- **Indicadores financeiros reais, sem chave:** AwesomeAPI (dólar comercial compra/venda/variação e euro), CoinGecko (Bitcoin e Ethereum em BRL/USD, variação 24h), Banco Central (Selic, série 11). Ibovespa via brapi.dev (endpoint público; `BRAPI_TOKEN` opcional). **Se uma API não responder, o valor aparece como “indisponível” — nunca inventado.**
+- **Tempo de Jacobina-BA sem chave:** Open-Meteo (lat. -11,18 / lon. -40,52) — temperatura, sensação, umidade, vento, condição e 7 dias.
+- **Relógio digital** no cabeçalho (HH:MM:SS + data completa, fuso `America/Sao_Paulo`, a cada segundo), **modo claro/escuro**, busca por palavra-chave/categoria/período (client-side), personalização de cards (mostrar/ocultar, reordenar, grade/lista, salvo em `localStorage`).
+- **SEO:** metadata + Open Graph por página, `app/sitemap.ts`, `app/robots.ts`, Schema.org `NewsArticle` em cada card.
+
+## O que depende de Supabase / Vercel
+
+| Recurso | Status nesta versão | Para ativar |
+| --- | --- | --- |
+| Coleta automática a cada 60 min | Vercel Cron (`vercel.json`, `0 * * * *`, `/api/cron/refresh`) — funciona ao publicar na Vercel | Deploy na Vercel; opcionalmente defina `CRON_SECRET` |
+| Cache | Em memória no servidor (TTL 60 min, `lib/news.ts`) — suficiente para 1 instância | — |
+| Supabase | **Não usado nesta versão.** Fontes/rádios/categorias vivem em `lib/sources.ts`, `lib/radios.ts`, `lib/config.ts` | Criar projeto no Supabase, preencher `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_ANON_KEY` no `.env.local` e migrar a persistência do `/admin` para tabelas (ver `README` — seção Supabase) |
+| Autenticação do `/admin` | **Sem autenticação real nesta versão** — o painel avisa isso na tela | **Antes de publicar:** proteger `/admin` com Supabase Auth (middleware + login) ou senha via variável de ambiente. Não exponha o admin sem auth. |
+
+## Rádios ao vivo — verificação em 04/12/2026
+
+Verificado por busca na web + teste `curl -I` / GET parcial. **Somente a Clube FM 91.7 tem stream verificado:** `https://centova5.transmissaodigital.com:20133/stream` (HTTP 200, `audio/aacp`, fonte: TudoRádio). Serrana Líder 93.5, Jacobina FM 99.1 e Jaraguar 94.5 não tiveram URL pública verificada — os `streamUrl` ficam vazios e os cards mostram **“Indisponível”**; a Jaraguar tinha evidência de stream fora do ar há mais de um mês. A Comunitária 87.9 não tem streaming web (escuta via Facebook). **Nenhuma URL foi inventada.** Quando uma URL real for confirmada, preencha `streamUrl` em `lib/radios.ts` e o player HTML5 (só uma rádio por vez) passa a funcionar. O botão **OUVIR MAIS RÁDIOS** abre https://www.radios.com.br/ em nova aba.
+
+## Como rodar
+
+```bash
+npm install
+cp .env.example .env.local   # ajuste NEXT_PUBLIC_SITE_NAME / SITE_URL se quiser
+npm run dev                  # http://localhost:3000
+npm run build && npm start   # produção local
+npm run typecheck            # tsc --noEmit
+```
+
+## Variáveis de ambiente
+
+Veja `.env.example` (sem valores reais — nunca commite `.env.local`):
+
+- `NEXT_PUBLIC_SITE_NAME`, `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_SITE_TAGLINE`
+- `CRON_SECRET` (opcional; protege `/api/cron/refresh` com `Authorization: Bearer …`)
+- `BRAPI_TOKEN` (opcional; Ibovespa)
+- `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` (futuro)
+
+## Deploy na Vercel + domínio
+
+1. Suba o código para o GitHub (`git init`, commit — `.gitignore` já exclui `node_modules`, `.next`, `.env*`, `.vercel`).
+2. Na Vercel: **Add New → Project → Import** o repositório. Framework: Next.js (detectado automaticamente).
+3. Em **Settings → Environment Variables**, defina `NEXT_PUBLIC_SITE_NAME` e `NEXT_PUBLIC_SITE_URL` com o domínio final.
+4. O Cron de `vercel.json` (`/api/cron/refresh`, a cada hora) é ativado automaticamente no plano Pro; no plano Hobby, crons têm limites — nesse caso, a coleta também ocorre por demanda (primeiro acesso após 60 min invalida o cache) e pelo botão “Atualizar agora” do `/admin`.
+5. Domínio: **Settings → Domains → Add** (ex.: `www.gironews.com.br`), aponte o DNS conforme a Vercel indicar.
+
+## Estrutura
+
+```
+app/
+  layout.tsx  page.tsx  HomeClient.tsx  globals.css
+  sitemap.ts  robots.ts
+  admin/page.tsx
+  api/news/route.ts          # GET ?category=&refresh=1
+  api/cron/refresh/route.ts  # GET/POST — cron a cada hora
+components/  Header  Ticker  NewsCard  CategorySection  RadioPlayer
+             WeatherCard  FinanceBar  Clock  SearchBar
+             CategoryCustomizer  AdminPanel
+lib/  config.ts  news.ts  finance.ts  weather.ts  radios.ts  sources.ts
+```
+
+## Supabase (quando ativar)
+
+1. Crie o projeto em https://supabase.com e copie URL + anon key para `.env.local`.
+2. Crie tabelas `sources` (id, name, url, category, active), `radios` (id, name, frequency, stream_url) e `collection_logs`.
+3. Troque `DEFAULT_SOURCES` (`lib/sources.ts`) por leitura do Supabase no servidor e o `AdminPanel` por escrita nessas tabelas; proteja `/admin` com Supabase Auth (middleware verificando a sessão).
