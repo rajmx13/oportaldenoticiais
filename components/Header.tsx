@@ -49,7 +49,11 @@ export default function Header({ onSearch }: { onSearch?: (q: string) => void })
             {c}
           </a>
         ))}
-        <Link href="/admin" className="px-3 py-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 font-medium">Admin</Link>
+        {/* Link comum (não Next Link): o /admin é protegido por Basic Auth e
+            só uma navegação completa de documento faz o navegador mostrar a
+            janela de login; a navegação interna (RSC) recebe o 401 e falha
+            em silêncio, sem prompt. */}
+        <a href="/admin" className="px-3 py-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 font-medium">Admin</a>
       </nav>
     </header>
   );
