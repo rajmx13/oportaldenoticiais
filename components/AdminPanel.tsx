@@ -33,7 +33,7 @@ export default function AdminPanel({ logs, fetchedAt }: { logs: CollectionLog[];
 
       <section className="rounded-xl border dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4">
         <h2 className="font-black text-lg mb-2">Histórico de coletas</h2>
-        <p className="text-sm text-zinc-500">Última coleta: {fetchedAt ? new Date(fetchedAt).toLocaleString("pt-BR") : "—"} · atualização automática a cada 60 min (Vercel Cron).</p>
+        <p className="text-sm text-zinc-500">Última coleta: {fetchedAt ? new Date(fetchedAt).toLocaleString("pt-BR") : "—"} · atualização automática a cada 60 min (cron externo).</p>
         <button onClick={refresh} className="mt-3 bg-red-600 text-white px-4 py-2 rounded-full text-sm font-bold">↻ Atualizar agora</button>
         {msg ? <p className="text-sm mt-2">{msg}</p> : null}
         <div className="mt-3 max-h-64 overflow-auto text-sm">

@@ -13,14 +13,14 @@ Next.js (App Router) + React + TypeScript + Tailwind CSS + componentes no estilo
 - **Relógio digital** no cabeçalho (HH:MM:SS + data completa, fuso `America/Sao_Paulo`, a cada segundo), **modo claro/escuro**, busca por palavra-chave/categoria/período (client-side), personalização de cards (mostrar/ocultar, reordenar, grade/lista, salvo em `localStorage`).
 - **SEO:** metadata + Open Graph por página, `app/sitemap.ts`, `app/robots.ts`, Schema.org `NewsArticle` em cada card.
 
-## O que depende de Supabase / Vercel
+## O que depende de Supabase / hospedagem
 
 | Recurso | Status nesta versão | Para ativar |
 | --- | --- | --- |
-| Coleta automática a cada 60 min | Vercel Cron (`vercel.json`, `0 * * * *`, `/api/cron/refresh`) — funciona ao publicar na Vercel | Deploy na Vercel; opcionalmente defina `CRON_SECRET` |
+| Coleta automática a cada 60 min | Agendador externo (ex.: cron-job.org) chamando `GET /api/cron/refresh` a cada hora (`0 * * * *`), com `Authorization: Bearer CRON_SECRET`. O `vercel.json` (Vercel Cron) é ignorado pela Netlify e fica mantido apenas para uso na Vercel. | Deploy na Netlify + agendador externo; defina `CRON_SECRET` |
 | Cache | Em memória no servidor (TTL 60 min, `lib/news.ts`) — suficiente para 1 instância | — |
 | Supabase | **Não usado nesta versão.** Fontes/rádios/categorias vivem em `lib/sources.ts`, `lib/radios.ts`, `lib/config.ts` | Criar projeto no Supabase, preencher `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_ANON_KEY` no `.env.local` e migrar a persistência do `/admin` para tabelas (ver `README` — seção Supabase) |
-| Autenticação do `/admin` | **Protegida por senha nesta versão** — HTTP Basic Auth via `middleware.ts` (usuário `admin`, senha `ADMIN_PASSWORD`). Sem a senha definida, o `/admin` é bloqueado em produção. Para trocar por Supabase Auth no futuro, substitua o middleware por verificação de sessão. | **Antes de publicar:** defina `ADMIN_PASSWORD` (e `CRON_SECRET`) nas variáveis de ambiente da Vercel. |
+| Autenticação do `/admin` | **Protegida por senha nesta versão** — HTTP Basic Auth via `middleware.ts` (usuário `admin`, senha `ADMIN_PASSWORD`). Sem a senha definida, o `/admin` é bloqueado em produção. Para trocar por Supabase Auth no futuro, substitua o middleware por verificação de sessão. | **Antes de publicar:** defina `ADMIN_PASSWORD` (e `CRON_SECRET`) nas variáveis de ambiente da Netlify. |
 
 ## Rádios ao vivo — verificação em 04/12/2026
 
@@ -42,17 +42,17 @@ Veja `.env.example` (sem valores reais — nunca commite `.env.local`):
 
 - `NEXT_PUBLIC_SITE_NAME`, `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_SITE_TAGLINE`
 - `ADMIN_PASSWORD` (senha do `/admin`, usuário `admin` — obrigatória em produção)
-- `CRON_SECRET` (protege `/api/cron/refresh` com `Authorization: Bearer …`; a Vercel Cron o envia automaticamente)
+- `CRON_SECRET` (protege `/api/cron/refresh` com `Authorization: Bearer …`; o agendador externo o envia a cada hora)
 - `BRAPI_TOKEN` (opcional; Ibovespa)
 - `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` (futuro)
 
-## Deploy na Vercel + domínio
+## Deploy na Netlify + domínio
 
 1. Suba o código para o GitHub (`git init`, commit — `.gitignore` já exclui `node_modules`, `.next`, `.env*`, `.vercel`).
-2. Na Vercel: **Add New → Project → Import** o repositório. Framework: Next.js (detectado automaticamente).
-3. Em **Settings → Environment Variables**, defina `NEXT_PUBLIC_SITE_NAME` e `NEXT_PUBLIC_SITE_URL` com o domínio final, **e `ADMIN_PASSWORD` + `CRON_SECRET`** (valores fortes e diferentes; guarde-os — a senha do admin não pode ser recuperada depois).
-4. O Cron de `vercel.json` (`/api/cron/refresh`, a cada hora) é ativado automaticamente no plano Pro; no plano Hobby, crons têm limites — nesse caso, a coleta também ocorre por demanda (primeiro acesso após 60 min invalida o cache) e pelo botão “Atualizar agora” do `/admin`.
-5. Domínio: **Settings → Domains → Add** (ex.: `www.gironews.com.br`), aponte o DNS conforme a Vercel indicar.
+2. Na Netlify: **Add new site → Import an existing project** e escolha o repositório. Framework: Next.js (detectado automaticamente; `netlify.toml` já define build `npm run build`, publish `.next` e Node 20).
+3. Em **Site settings → Environment variables**, defina `NEXT_PUBLIC_SITE_NAME` e `NEXT_PUBLIC_SITE_URL` com o domínio final, **e `ADMIN_PASSWORD` + `CRON_SECRET`** (valores fortes e diferentes; guarde-os — a senha do admin não pode ser recuperada depois). Qualquer mudança de variável exige redeploy.
+4. **Cron (a Netlify não agenda chamadas HTTP):** em um agendador externo (ex.: cron-job.org), crie um job a cada hora (`0 * * * *`) chamando `GET https://SEU-SITE.netlify.app/api/cron/refresh` com o cabeçalho `Authorization: Bearer <seu CRON_SECRET>`. Sem o cron, a coleta também ocorre por demanda (primeiro acesso após 60 min invalida o cache) e pelo botão “Atualizar agora” do `/admin`.
+5. Domínio: **Site settings → Domain management → Add a domain** (ex.: `www.gironews.com.br`), aponte o DNS conforme a Netlify indicar (CNAME para `<site>.netlify.app`); o certificado HTTPS é automático.
 
 ## Estrutura
 

@@ -4,7 +4,8 @@ import { collectNews, getCacheStatus, invalidateCache } from "@/lib/news";
 
 export const dynamic = "force-dynamic";
 
-// Vercel Cron (vercel.json): GET /api/cron/refresh a cada hora (0 * * * *).
+// Agendador externo (ex.: cron-job.org): GET /api/cron/refresh a cada hora (0 * * * *),
+// com Authorization: Bearer CRON_SECRET. O vercel.json (Vercel Cron) é ignorado pela Netlify.
 // POST também aceito (botão "Atualizar agora" do /admin).
 export async function GET(req: NextRequest) { return handle(req); }
 export async function POST(req: NextRequest) { return handle(req); }
@@ -13,7 +14,7 @@ async function handle(req: NextRequest) {
   const cronSecret = process.env.CRON_SECRET;
   const adminPassword = process.env.ADMIN_PASSWORD;
   const auth = req.headers.get("authorization") ?? "";
-  // Autorização aceita: Bearer CRON_SECRET (a Vercel Cron envia
+  // Autorização aceita: Bearer CRON_SECRET (o agendador externo envia
   // automaticamente quando CRON_SECRET está definido) ou Basic admin /
   // ADMIN_PASSWORD (o botão "Atualizar agora" do /admin, já autenticado
   // pelo middleware, envia a credencial do navegador na mesma origem).
