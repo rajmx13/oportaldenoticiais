@@ -29,7 +29,7 @@ export default async function Home() {
       </main>
       <footer className="border-t dark:border-zinc-800 py-6 text-center text-sm text-zinc-500">
         <p><strong>{SITE_NAME}</strong> — {SITE_TAGLINE} · Jacobina-BA, Brasil</p>
-        <p className="mt-1">Notícias das fontes originais (G1, Agência Brasil, CNN Brasil, BBC, UOL, Folha, Estadão e outras). Clique em &ldquo;Ler na fonte&rdquo; para a matéria completa. Indicadores: AwesomeAPI, CoinGecko, Banco Central e Brapi. Tempo: Open-Meteo.</p>
+        <p className="mt-1">Notícias das fontes originais (G1, Agência Brasil, CNN Brasil, BBC, UOL, Folha, Estadão e outras). Clique em &ldquo;Ler na fonte&rdquo; para a matéria completa. Indicadores: AwesomeAPI, CoinGecko, Banco Central e Brapi/Yahoo. Tempo: Open-Meteo.</p>
       </footer>
     </div>
   );

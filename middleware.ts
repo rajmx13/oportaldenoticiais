@@ -3,6 +3,11 @@
 // senha ADMIN_PASSWORD). Em produção, se ADMIN_PASSWORD não estiver
 // definida, o /admin fica bloqueado (fail closed). Em desenvolvimento
 // local, sem senha definida, o acesso é liberado para facilitar testes.
+//
+// IMPORTANTE (Netlify): o middleware vira Edge Function. Por isso este
+// arquivo NÃO usa APIs do Node (Buffer, crypto, etc.) — só APIs Web
+// disponíveis no Edge Runtime (atob, TextDecoder, etc.). Usar Buffer aqui
+// quebrava o /admin na Netlify com página em branco.
 import { NextRequest, NextResponse } from "next/server";
 
 function unauthorized(message: string) {
@@ -21,6 +26,16 @@ function safeEqual(a: string, b: string): boolean {
   return diff === 0;
 }
 
+// Decodifica base64 sem Buffer (Edge-safe): atob devolve uma string
+// latin-1 (um char por byte); converte os bytes para UTF-8 de verdade,
+// para senhas com acentos funcionarem.
+function decodeBase64Utf8(b64: string): string {
+  const latin1 = atob(b64);
+  const bytes = new Uint8Array(latin1.length);
+  for (let i = 0; i < latin1.length; i++) bytes[i] = latin1.charCodeAt(i);
+  return new TextDecoder("utf-8", { fatal: false }).decode(bytes);
+}
+
 export function middleware(req: NextRequest) {
   const password = process.env.ADMIN_PASSWORD;
   if (!password) {
@@ -33,7 +48,7 @@ export function middleware(req: NextRequest) {
   if (!auth?.startsWith("Basic ")) return unauthorized("Autenticação necessária.");
   let decoded = "";
   try {
-    decoded = Buffer.from(auth.slice(6), "base64").toString("utf-8");
+    decoded = decodeBase64Utf8(auth.slice(6));
   } catch {
     return unauthorized("Autenticação inválida.");
   }

@@ -31,6 +31,44 @@ const parser = new Parser({
   customFields: { item: [["media:content", "mediaContent", { keepArray: true }], ["media:thumbnail", "mediaThumbnail"]] },
 });
 
+// Alguns feeds (ex.: Folha de S.Paulo) são publicados em ISO-8859-1,
+// mas o rss-parser decodificava tudo como UTF-8 — os acentos viravam
+// o caractere de substituição "�". Por isso buscamos o XML bruto,
+// detectamos o charset (cabeçalho Content-Type ou declaração XML) e
+// decodificamos com TextDecoder antes de entregar ao parser.
+function detectCharset(buf: ArrayBuffer, contentType: string | null): string {
+  const header = contentType?.match(/charset\s*=\s*["']?([A-Za-z0-9._-]+)/i)?.[1];
+  if (header) return header;
+  const head = new TextDecoder("iso-8859-1").decode(buf.slice(0, 1024));
+  const declared = head.match(/encoding\s*=\s*["']([^"']+)["']/i)?.[1];
+  return declared ?? "utf-8";
+}
+
+async function fetchFeedXml(url: string): Promise<string> {
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), 10000);
+  try {
+    const res = await fetch(url, {
+      signal: ctrl.signal,
+      headers: { "User-Agent": "GiroNews/1.0 (+https://www.gironews.com.br)" },
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const buf = await res.arrayBuffer();
+    const charset = detectCharset(buf, res.headers.get("content-type"));
+    try {
+      return new TextDecoder(charset, { fatal: false }).decode(buf);
+    } catch {
+      return new TextDecoder("utf-8", { fatal: false }).decode(buf);
+    }
+  } finally { clearTimeout(t); }
+}
+
+// Remove qualquer caractere de substituição restante (nunca é conteúdo
+// válido) em vez de exibir "�" no portal.
+function cleanText(s: string): string {
+  return s.replace(/�/g, "");
+}
+
 interface CacheEntry { items: NewsItem[]; fetchedAt: string; logs: CollectionLog[]; }
 let cache: CacheEntry | null = null;
 let inFlight: Promise<CacheEntry> | null = null;
@@ -55,10 +93,11 @@ const OPINION_RE = /(opini[aã]o|artigo|coluna|editorial|an[aá]lise)/i;
 
 async function fetchSource(source: NewsSource): Promise<{ items: NewsItem[]; error?: string }> {
   try {
-    const feed = await parser.parseURL(source.url);
+    const xml = await fetchFeedXml(source.url);
+    const feed = await parser.parseString(xml);
     const items: NewsItem[] = (feed.items ?? []).slice(0, 20).map((it, i) => {
-      const title = stripHtml(it.title ?? "").trim();
-      const summary = stripHtml(it.contentSnippet ?? it.content ?? "").slice(0, 280);
+      const title = cleanText(stripHtml(it.title ?? "").trim());
+      const summary = cleanText(stripHtml(it.contentSnippet ?? it.content ?? "").slice(0, 280));
       return {
         id: `${source.id}-${i}-${Buffer.from(it.link ?? title).toString("base64").slice(0, 16)}`,
         title,

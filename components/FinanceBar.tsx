@@ -23,8 +23,8 @@ export default function FinanceBar({ finance }: { finance: FinanceData }) {
         <Item label="Bitcoin" value={formatBRL(finance.bitcoin.brl)} change={formatPct(finance.bitcoin.change24h)} />
         <Item label="Ethereum" value={formatBRL(finance.ethereum.brl)} change={formatPct(finance.ethereum.change24h)} />
         <Item label="Ibovespa" value={finance.ibovespa.value === null ? "indisponível" : finance.ibovespa.value.toLocaleString("pt-BR")} change={formatPct(finance.ibovespa.changePct)} />
-        <Item label="Selic" value={finance.selic.value === null ? "indisponível" : `${finance.selic.value.toFixed(2).replace(".", ",")}% a.a.`} />
-        <span className="text-[11px] text-zinc-500 px-2 shrink-0">Última cotação: {updated} · AwesomeAPI · CoinGecko · BCB · Brapi</span>
+        <Item label={finance.selic.basis === "annualized" ? "Selic (anualizada)" : "Selic (meta)"} value={finance.selic.value === null ? "indisponível" : `${finance.selic.value.toFixed(2).replace(".", ",")}% a.a.`} />
+        <span className="text-[11px] text-zinc-500 px-2 shrink-0">Última cotação: {updated} · AwesomeAPI · CoinGecko · BCB · Brapi/Yahoo</span>
       </div>
     </div>
   );
