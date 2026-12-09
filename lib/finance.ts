@@ -3,8 +3,8 @@
 // exibe "indisponível".
 export interface Quote { value: number | null; changePct: number | null; updatedAt: string | null; }
 export interface FinanceData {
-  dollar: { buy: number | null; sell: number | null; changePct: number | null; updatedAt: string | null };
-  euro: { buy: number | null; sell: number | null; changePct: number | null; updatedAt: string | null };
+  dollar: { buy: number | null; sell: number | null; changePct: number | null; updatedAt: string | null; source: "awesome" | "ptax" | null };
+  euro: { buy: number | null; sell: number | null; changePct: number | null; updatedAt: string | null; source: "awesome" | "ptax" | null };
   bitcoin: { brl: number | null; usd: number | null; change24h: number | null; updatedAt: string | null };
   ethereum: { brl: number | null; usd: number | null; change24h: number | null; updatedAt: string | null };
   ibovespa: Quote;
@@ -43,11 +43,56 @@ async function fetchJsonWithRetry(url: string, timeoutMs = 10000, retries = 1): 
   throw lastError;
 }
 
+// Data no fuso de Brasília, formato MM-DD-AAAA exigido pela API OlinDA
+// do BCB. offsetDays negativo volta dias (fim de semana/feriado).
+function saoPauloDate(offsetDays = 0): string {
+  const now = new Date(Date.now() + offsetDays * 86400000);
+  const parts = new Intl.DateTimeFormat("en-US", { timeZone: "America/Sao_Paulo", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(now);
+  const get = (t: string) => parts.find((p) => p.type === t)?.value ?? "";
+  return `${get("month")}-${get("day")}-${get("year")}`;
+}
+
+interface PtaxQuote { buy: number; sell: number; updatedAt: string | null }
+
+async function fetchPtax(currency: "USD" | "EUR"): Promise<PtaxQuote | null> {
+  for (let back = 0; back < 5; back++) {
+    const date = saoPauloDate(-back);
+    try {
+      const url = currency === "USD"
+        ? `https://olinda.bcb.gov.br/olinda/servico/PTAX/versao/v1/odata/CotacaoDolarDia(dataCotacao=@dataCotacao)?@dataCotacao='${date}'&$format=json`
+        : `https://olinda.bcb.gov.br/olinda/servico/PTAX/versao/v1/odata/CotacaoMoedaDia(moeda=@moeda,dataCotacao=@dataCotacao)?@moeda='EUR'&@dataCotacao='${date}'&$format=json`;
+      const data = await fetchJson(url, 8000) as { value?: Array<Record<string, unknown>> };
+      const rows = data?.value ?? [];
+      if (!rows.length) continue;
+      const row = currency === "USD"
+        ? rows[rows.length - 1]
+        : rows.filter((r) => r.tipoBoletim === "Fechamento PTAX").pop() ?? rows[rows.length - 1];
+      const buy = toNum(row.cotacaoCompra);
+      const sell = toNum(row.cotacaoVenda);
+      if (buy === null || sell === null) continue;
+      return { buy, sell, updatedAt: typeof row.dataHoraCotacao === "string" ? row.dataHoraCotacao : null };
+    } catch { /* sem cotação neste dia; tenta o anterior */ }
+  }
+  return null;
+}
+
+async function fetchPtaxChangePct(series: string): Promise<number | null> {
+  try {
+    const data = await fetchJson(`https://api.bcb.gov.br/dados/serie/bcdata.sgs.${series}/dados/ultimos/2?formato=json`, 8000) as Array<{ valor?: string }>;
+    if (Array.isArray(data) && data.length >= 2) {
+      const prev = toNum(data[data.length - 2].valor);
+      const last = toNum(data[data.length - 1].valor);
+      if (prev && last) return ((last - prev) / prev) * 100;
+    }
+  } catch { /* sem variação */ }
+  return null;
+}
+
 export async function getFinance(): Promise<FinanceData> {
   const fetchedAt = new Date().toISOString();
   const empty: FinanceData = {
-    dollar: { buy: null, sell: null, changePct: null, updatedAt: null },
-    euro: { buy: null, sell: null, changePct: null, updatedAt: null },
+    dollar: { buy: null, sell: null, changePct: null, updatedAt: null, source: null },
+    euro: { buy: null, sell: null, changePct: null, updatedAt: null, source: null },
     bitcoin: { brl: null, usd: null, change24h: null, updatedAt: null },
     ethereum: { brl: null, usd: null, change24h: null, updatedAt: null },
     ibovespa: { value: null, changePct: null, updatedAt: null },
@@ -55,13 +100,33 @@ export async function getFinance(): Promise<FinanceData> {
     fetchedAt,
   };
 
-  // Dólar e euro — AwesomeAPI (sem chave)
+  // Dólar e euro — AwesomeAPI (sem chave). Ela funciona daqui, mas falha
+  // a partir da Netlify (ainda "indisponível" no ar mesmo com retentativa),
+  // por isso há fallback para a PTAX do Banco Central abaixo.
   try {
     const data = await fetchJsonWithRetry("https://economia.awesomeapi.com.br/json/last/USD-BRL,EUR-BRL") as Record<string, { bid?: string; ask?: string; pctChange?: string; create_date?: string }>;
     const usd = data?.USDBRL; const eur = data?.EURBRL;
-    if (usd) empty.dollar = { buy: toNum(usd.bid), sell: toNum(usd.ask), changePct: toNum(usd.pctChange), updatedAt: usd.create_date ?? null };
-    if (eur) empty.euro = { buy: toNum(eur.bid), sell: toNum(eur.ask), changePct: toNum(eur.pctChange), updatedAt: eur.create_date ?? null };
-  } catch { /* mantém null -> "indisponível" */ }
+    if (usd) empty.dollar = { buy: toNum(usd.bid), sell: toNum(usd.ask), changePct: toNum(usd.pctChange), updatedAt: usd.create_date ?? null, source: "awesome" };
+    if (eur) empty.euro = { buy: toNum(eur.bid), sell: toNum(eur.ask), changePct: toNum(eur.pctChange), updatedAt: eur.create_date ?? null, source: "awesome" };
+  } catch { /* tenta o fallback PTAX abaixo */ }
+
+  // Fallback dólar/euro — PTAX do Banco Central (OlinDA, sem chave).
+  // A AwesomeAPI falha a partir das funções da Netlify; o BCB já provou
+  // funcionar de lá (a Selic série 432 aparece no ar). OlinDA devolve
+  // cotacaoCompra e cotacaoVenda explícitas, sem ambiguidade de série:
+  // dólar = CotacaoDolarDia; euro = CotacaoMoedaDia (EUR), boletim
+  // "Fechamento PTAX". Se não houver cotação no dia (fim de semana /
+  // feriado), volta os dias até 5 dias atrás. A variação usa a série SGS
+  // correspondente (1 = dólar venda; 21619 = euro venda, confirmado
+  // contra o fechamento OlinDA). Se tudo falhar, continua null.
+  if (empty.dollar.buy === null) {
+    const ptax = await fetchPtax("USD");
+    if (ptax) empty.dollar = { buy: ptax.buy, sell: ptax.sell, changePct: await fetchPtaxChangePct("1"), updatedAt: ptax.updatedAt, source: "ptax" };
+  }
+  if (empty.euro.buy === null) {
+    const ptax = await fetchPtax("EUR");
+    if (ptax) empty.euro = { buy: ptax.buy, sell: ptax.sell, changePct: await fetchPtaxChangePct("21619"), updatedAt: ptax.updatedAt, source: "ptax" };
+  }
 
   // Bitcoin e Ethereum — CoinGecko (sem chave)
   try {

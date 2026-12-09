@@ -106,7 +106,18 @@ export default function RadioPlayer() {
                 aria-live="polite"
                 className="mt-3 w-full rounded-full py-2 text-sm font-bold bg-red-600 text-white disabled:bg-zinc-300 disabled:text-zinc-500 disabled:cursor-not-allowed"
               >{playing ? "⏸ PAUSE" : loading ? "⏳ CARREGANDO…" : failed ? "↻ TENTAR DE NOVO" : "▶ PLAY"}</button>
-              {failed ? <p className="text-xs text-red-600 mt-2">O stream não abriu neste navegador. Tente de novo ou ouça pelo site da rádio.</p> : null}
+              {failed ? (
+                <p className="text-xs text-red-600 mt-2">
+                  O stream não abriu neste navegador.{" "}
+                  {r.website ? (
+                    <a href={r.website} target="_blank" rel="noopener noreferrer" className="underline font-bold">
+                      Ouvir no site da rádio ↗
+                    </a>
+                  ) : (
+                    "Tente de novo."
+                  )}
+                </p>
+              ) : null}
             </div>
           );
         })}

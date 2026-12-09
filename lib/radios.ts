@@ -18,7 +18,7 @@ export const RADIO_STATIONS: RadioStation[] = [
     frequency: "91.7 FM",
     streamUrl: "https://centova5.transmissaodigital.com:20133/stream",
     website: "http://www.radiocluberiodoouro.com.br/",
-    note: "Verificado em 04/12/2026 e novamente em 09/12/2026: HTTP 200, audio/aacp, icy-name 'clube fm'; GET de 6s baixou ~313 KB de áudio AAC válido. Fonte: TudoRádio (player 5052).",
+    note: "Verificado em 04/12/2026 e novamente em 09/12/2026: HTTP 200, audio/aacp, icy-name 'clube fm'; GET de 6s baixou ~313 KB de áudio AAC válido. Fonte: TudoRádio (player 5052). Limitação conhecida: o stream é AAC+ (HE-AAC v2) via SHOUTcast DNAS, formato audio/aacp — o <audio> do Chrome/Chromium nem sempre toca esse formato (o site oficial usa o player dedicado Muses Radio Player para o mesmo stream); por isso, se o play falhar, o card mostra o link para ouvir no site oficial da rádio.",
   },
   {
     id: "serrana-lider",
