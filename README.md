@@ -20,7 +20,7 @@ Next.js (App Router) + React + TypeScript + Tailwind CSS + componentes no estilo
 | Coleta automática a cada 60 min | Vercel Cron (`vercel.json`, `0 * * * *`, `/api/cron/refresh`) — funciona ao publicar na Vercel | Deploy na Vercel; opcionalmente defina `CRON_SECRET` |
 | Cache | Em memória no servidor (TTL 60 min, `lib/news.ts`) — suficiente para 1 instância | — |
 | Supabase | **Não usado nesta versão.** Fontes/rádios/categorias vivem em `lib/sources.ts`, `lib/radios.ts`, `lib/config.ts` | Criar projeto no Supabase, preencher `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_ANON_KEY` no `.env.local` e migrar a persistência do `/admin` para tabelas (ver `README` — seção Supabase) |
-| Autenticação do `/admin` | **Sem autenticação real nesta versão** — o painel avisa isso na tela | **Antes de publicar:** proteger `/admin` com Supabase Auth (middleware + login) ou senha via variável de ambiente. Não exponha o admin sem auth. |
+| Autenticação do `/admin` | **Protegida por senha nesta versão** — HTTP Basic Auth via `middleware.ts` (usuário `admin`, senha `ADMIN_PASSWORD`). Sem a senha definida, o `/admin` é bloqueado em produção. Para trocar por Supabase Auth no futuro, substitua o middleware por verificação de sessão. | **Antes de publicar:** defina `ADMIN_PASSWORD` (e `CRON_SECRET`) nas variáveis de ambiente da Vercel. |
 
 ## Rádios ao vivo — verificação em 04/12/2026
 
@@ -41,7 +41,8 @@ npm run typecheck            # tsc --noEmit
 Veja `.env.example` (sem valores reais — nunca commite `.env.local`):
 
 - `NEXT_PUBLIC_SITE_NAME`, `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_SITE_TAGLINE`
-- `CRON_SECRET` (opcional; protege `/api/cron/refresh` com `Authorization: Bearer …`)
+- `ADMIN_PASSWORD` (senha do `/admin`, usuário `admin` — obrigatória em produção)
+- `CRON_SECRET` (protege `/api/cron/refresh` com `Authorization: Bearer …`; a Vercel Cron o envia automaticamente)
 - `BRAPI_TOKEN` (opcional; Ibovespa)
 - `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` (futuro)
 
@@ -49,7 +50,7 @@ Veja `.env.example` (sem valores reais — nunca commite `.env.local`):
 
 1. Suba o código para o GitHub (`git init`, commit — `.gitignore` já exclui `node_modules`, `.next`, `.env*`, `.vercel`).
 2. Na Vercel: **Add New → Project → Import** o repositório. Framework: Next.js (detectado automaticamente).
-3. Em **Settings → Environment Variables**, defina `NEXT_PUBLIC_SITE_NAME` e `NEXT_PUBLIC_SITE_URL` com o domínio final.
+3. Em **Settings → Environment Variables**, defina `NEXT_PUBLIC_SITE_NAME` e `NEXT_PUBLIC_SITE_URL` com o domínio final, **e `ADMIN_PASSWORD` + `CRON_SECRET`** (valores fortes e diferentes; guarde-os — a senha do admin não pode ser recuperada depois).
 4. O Cron de `vercel.json` (`/api/cron/refresh`, a cada hora) é ativado automaticamente no plano Pro; no plano Hobby, crons têm limites — nesse caso, a coleta também ocorre por demanda (primeiro acesso após 60 min invalida o cache) e pelo botão “Atualizar agora” do `/admin`.
 5. Domínio: **Settings → Domains → Add** (ex.: `www.gironews.com.br`), aponte o DNS conforme a Vercel indicar.
 

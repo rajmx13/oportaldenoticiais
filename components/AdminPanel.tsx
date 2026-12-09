@@ -27,8 +27,8 @@ export default function AdminPanel({ logs, fetchedAt }: { logs: CollectionLog[];
 
   return (
     <div className="space-y-6">
-      <div className="rounded-xl border border-amber-300 bg-amber-50 dark:bg-amber-950 p-4 text-sm">
-        <strong>⚠️ Painel sem autenticação nesta versão.</strong> Proteja <code>/admin</code> com auth do Supabase em produção (ver README) antes de publicar.
+      <div className="rounded-xl border border-emerald-300 bg-emerald-50 dark:bg-emerald-950 p-4 text-sm">
+        <strong>🔒 Painel protegido por senha.</strong> O acesso ao <code>/admin</code> exige login (usuário <code>admin</code>, senha <code>ADMIN_PASSWORD</code> definida nas variáveis de ambiente).
       </div>
 
       <section className="rounded-xl border dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4">

@@ -1,11 +1,11 @@
 {
   "dependencies": {
-    "next": "14.2.5",
+    "next": "14.2.35",
     "react": "18.3.1",
     "react-dom": "18.3.1",
     "rss-parser": "3.13.0"
   },
-  "description": "GIRO NEWS \u2014 Informa\u00e7\u00e3o em Tempo Real. Portal de not\u00edcias do Brasil e do mundo, com foco na Bahia e em Jacobina-BA.",
+  "description": "GIRO NEWS — Informação em Tempo Real. Portal de notícias do Brasil e do mundo, com foco na Bahia e em Jacobina-BA.",
   "devDependencies": {
     "@types/node": "20.14.12",
     "@types/react": "18.3.3",
