@@ -17,14 +17,14 @@ Next.js (App Router) + React + TypeScript + Tailwind CSS + componentes no estilo
 
 | Recurso | Status nesta versão | Para ativar |
 | --- | --- | --- |
-| Coleta automática a cada 60 min | Agendador externo (ex.: cron-job.org) chamando `GET /api/cron/refresh` a cada hora (`0 * * * *`), com `Authorization: Bearer CRON_SECRET`. O `vercel.json` (Vercel Cron) é ignorado pela Netlify e fica mantido apenas para uso na Vercel. | Deploy na Netlify + agendador externo; defina `CRON_SECRET` |
+| Coleta automática a cada 60 min | Cron Job da Railway (`scripts/refresh-news.mjs`, `0 * * * *` UTC) ou agendador externo (ex.: cron-job.org) chamando `GET /api/cron/refresh` a cada hora, com `Authorization: Bearer CRON_SECRET`. A função agendada `netlify/functions/giro-news-refresh.mjs` só roda na Netlify. | Deploy na Railway ou na Netlify + cron; defina `CRON_SECRET` |
 | Cache | Em memória no servidor (TTL 60 min, `lib/news.ts`) — suficiente para 1 instância | — |
 | Supabase | **Não usado nesta versão.** Fontes/rádios/categorias vivem em `lib/sources.ts`, `lib/radios.ts`, `lib/config.ts` | Criar projeto no Supabase, preencher `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_ANON_KEY` no `.env.local` e migrar a persistência do `/admin` para tabelas (ver `README` — seção Supabase) |
 | Autenticação do `/admin` | **Protegida por senha nesta versão** — HTTP Basic Auth via `middleware.ts` (usuário `admin`, senha `ADMIN_PASSWORD`). Sem a senha definida, o `/admin` é bloqueado em produção. Para trocar por Supabase Auth no futuro, substitua o middleware por verificação de sessão. | **Antes de publicar:** defina `ADMIN_PASSWORD` (e `CRON_SECRET`) nas variáveis de ambiente da Netlify. |
 
-## Rádios ao vivo — verificação em 04/12/2026
+## Rádios ao vivo — verificação em 09–10/12/2026
 
-Verificado por busca na web + teste `curl -I` / GET parcial. **Somente a Clube FM 91.7 tem stream verificado:** `https://centova5.transmissaodigital.com:20133/stream` (HTTP 200, `audio/aacp`, fonte: TudoRádio). Serrana Líder 93.5, Jacobina FM 99.1 e Jaraguar 94.5 não tiveram URL pública verificada — os `streamUrl` ficam vazios e os cards mostram **“Indisponível”**; a Jaraguar tinha evidência de stream fora do ar há mais de um mês. A Comunitária 87.9 não tem streaming web (escuta via Facebook). **Nenhuma URL foi inventada.** Quando uma URL real for confirmada, preencha `streamUrl` em `lib/radios.ts` e o player HTML5 (só uma rádio por vez) passa a funcionar. O botão **OUVIR MAIS RÁDIOS** abre https://www.radios.com.br/ em nova aba.
+Streams testados por `curl -I` / GET parcial, todos HTTP 200 e ao vivo: **Clube FM 91.7** (`https://centova5.transmissaodigital.com:20133/stream`, AAC+), **Serrana Líder 93.5** (`https://centova5.transmissaodigital.com:20159/stream`, AAC), **Jacobina FM 99.1** (HLS `https://5a57bda70564a.streamlock.net/jacobinafm/jacobinafm.stream/playlist.m3u8`, via hls.js no Chrome) e **Jaraguar 94.5** (`https://cast.radiu.live:6776/stream`, AAC). A **Comunitária 87.9** não tem streaming web — o card mostra **“Indisponível”**. **Nenhuma URL foi inventada.** O player toca só uma rádio por vez; se o formato AAC+ não abrir no navegador, o card mostra o link para ouvir no site oficial da rádio. O botão **OUVIR MAIS RÁDIOS** abre https://www.radios.com.br/ em nova aba.
 
 ## Como rodar
 
@@ -45,6 +45,16 @@ Veja `.env.example` (sem valores reais — nunca commite `.env.local`):
 - `CRON_SECRET` (protege `/api/cron/refresh` com `Authorization: Bearer …`; o agendador externo o envia a cada hora)
 - `BRAPI_TOKEN` (opcional; Ibovespa)
 - `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` (futuro)
+
+## Publicação na Railway
+
+O projeto está preparado para rodar como servidor Node standalone na Railway (`output: "standalone"` em `next.config.js`; o `npm start` serve `.next/standalone/server.js`). A Netlify continua funcionando até a troca — `netlify.toml` e `netlify/functions/` ficam no repositório e não atrapalham a Railway (a função agendada da Netlify **não** roda na Railway; o cron horário lá é o serviço de cron abaixo).
+
+1. Em https://railway.com, crie uma conta (há um crédito de teste; depois, o plano Hobby é US$ 5/mês com US$ 5 de uso incluído) e crie um **New Project → Deploy from GitHub repo**, escolhendo o repositório. A Railway detecta o Next.js sozinha (Railpack/Nixpacks) e faz deploy automático a cada push na `main`.
+2. No serviço, aba **Variables**, defina as mesmas variáveis de produção (sem valores neste README — veja `.env.example`): `ADMIN_PASSWORD` e `CRON_SECRET` (valores fortes e diferentes, definidos por você) e `NEXT_PUBLIC_SITE_URL` com o domínio público do serviço. Variáveis `NEXT_PUBLIC_*` são embutidas no build — se mudarem, faça redeploy.
+3. Em **Settings → Networking → Generate Domain**, gere o domínio público gratuito (`*.up.railway.app`). É esse endereço que vai em `NEXT_PUBLIC_SITE_URL`. Domínio próprio pode ser adicionado depois na mesma tela.
+4. **Cron horário (coleta automática):** crie um segundo serviço no mesmo projeto (**+ New → GitHub Repo**, mesmo repositório) e renomeie para algo como `refresh-cron`. Nele, em **Settings**, configure **Start Command** `npm run refresh` e **Cron Schedule** `0 * * * *` (a cada hora; os horários da Railway são em **UTC**). Na aba **Variables** desse serviço, defina `CRON_SECRET` (o mesmo do serviço web) e `APP_URL` com o domínio público do serviço web (ex.: `https://o-portal-das-noticias.up.railway.app`, sem barra no final). O script `scripts/refresh-news.mjs` chama `GET /api/cron/refresh` com `Authorization: Bearer CRON_SECRET` e encerra — o serviço de cron precisa encerrar; se ficar ativo, as próximas execuções são ignoradas. Confira as execuções em **Deployments** do serviço de cron. Sem o cron, a coleta também ocorre por demanda (primeiro acesso após 60 min invalida o cache) e pelo botão “Atualizar agora” do `/admin`.
+5. Depois do primeiro deploy, confira: página inicial com o logotipo, `/admin` pedindo login (usuário `admin`) e a hora de “Atualizado às” avançando a cada hora.
 
 ## Deploy na Netlify + domínio
 

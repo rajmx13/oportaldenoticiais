@@ -1,5 +1,10 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // Saída standalone: build mínimo para hospedagem como servidor Node
+  // (ex.: Railway — o start usa `node .next/standalone/server.js`).
+  // O `postbuild` copia `public/` e `.next/static` para dentro do
+  // standalone, como exige o modo standalone do Next.js.
+  output: 'standalone',
   reactStrictMode: true,
   images: {
     remotePatterns: [
