@@ -15,22 +15,34 @@ export default function RadioPlayer() {
   const [errorId, setErrorId] = useState<string | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const currentIdRef = useRef<string | null>(null);
+  // Instância do hls.js da rádio HLS atual (Jacobina FM). Só existe enquanto
+  // uma rádio HLS está carregando/tocando; é destruída ao parar ou trocar.
+  const hlsRef = useRef<{ destroy: () => void } | null>(null);
+
+  const destroyHls = () => {
+    if (hlsRef.current) {
+      try { hlsRef.current.destroy(); } catch { /* já destruído */ }
+      hlsRef.current = null;
+    }
+  };
 
   useEffect(() => {
     const audio = new Audio();
     audio.preload = "none";
     audioRef.current = audio;
     const onError = () => {
+      destroyHls();
       setState("error");
       setErrorId(currentIdRef.current);
       setPlayingId(null);
     };
-    const onEnded = () => { setState("idle"); setPlayingId(null); };
+    const onEnded = () => { destroyHls(); setState("idle"); setPlayingId(null); };
     audio.addEventListener("error", onError);
     audio.addEventListener("ended", onEnded);
     return () => {
       audio.removeEventListener("error", onError);
       audio.removeEventListener("ended", onEnded);
+      destroyHls();
       audio.pause();
       audioRef.current = null;
     };
@@ -38,6 +50,7 @@ export default function RadioPlayer() {
 
   const stop = () => {
     const audio = audioRef.current;
+    destroyHls();
     if (audio) { audio.pause(); audio.removeAttribute("src"); audio.load(); }
     currentIdRef.current = null;
     setPlayingId(null);
@@ -45,7 +58,30 @@ export default function RadioPlayer() {
     setErrorId(null);
   };
 
-  const toggle = (id: string, url: string) => {
+  const fail = (id: string) => {
+    if (currentIdRef.current === id) {
+      destroyHls();
+      setState("error");
+      setErrorId(id);
+      setPlayingId(null);
+    }
+  };
+
+  const playAudio = (id: string) => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    const playPromise = audio.play();
+    if (playPromise) {
+      playPromise
+        .then(() => {
+          // Só marca como tocando quando o navegador confirma o play.
+          if (currentIdRef.current === id) setState("playing");
+        })
+        .catch(() => fail(id));
+    }
+  };
+
+  const toggle = async (id: string, url: string, kind: "direct" | "hls" = "direct") => {
     if (!url) return;
     const audio = audioRef.current;
     if (!audio) return;
@@ -56,27 +92,43 @@ export default function RadioPlayer() {
     }
     // Trocar de rádio: para a anterior antes de começar a nova.
     audio.pause();
+    destroyHls();
     setErrorId(null);
     currentIdRef.current = id;
     setState("loading");
     setPlayingId(id);
+
+    if (kind === "hls") {
+      // HLS (.m3u8): o <audio> comum do Chrome não toca; usa hls.js.
+      // Safari/iPhone toca HLS nativamente — nesse caso usa o src direto.
+      try {
+        const { default: Hls } = await import("hls.js");
+        if (currentIdRef.current !== id) return; // usuário trocou de rádio no meio
+        if (Hls.isSupported()) {
+          const hls = new Hls();
+          hlsRef.current = hls;
+          hls.on(Hls.Events.ERROR, (_event, data) => {
+            if (data.fatal) fail(id);
+          });
+          hls.loadSource(url);
+          hls.attachMedia(audio);
+          hls.on(Hls.Events.MANIFEST_PARSED, () => playAudio(id));
+        } else if (audio.canPlayType("application/vnd.apple.mpegurl")) {
+          audio.src = url;
+          audio.load();
+          playAudio(id);
+        } else {
+          fail(id);
+        }
+      } catch {
+        fail(id);
+      }
+      return;
+    }
+
     audio.src = url;
     audio.load();
-    const playPromise = audio.play();
-    if (playPromise) {
-      playPromise
-        .then(() => {
-          // Só marca como tocando quando o navegador confirma o play.
-          if (currentIdRef.current === id) setState("playing");
-        })
-        .catch(() => {
-          if (currentIdRef.current === id) {
-            setState("error");
-            setErrorId(id);
-            setPlayingId(null);
-          }
-        });
-    }
+    playAudio(id);
   };
 
   return (
@@ -101,7 +153,7 @@ export default function RadioPlayer() {
                 {!available ? "Indisponível" : failed ? "Não foi possível tocar" : playing ? "● AO VIVO — TOCANDO" : loading ? "Carregando…" : "● AO VIVO"}
               </span>
               <button
-                onClick={() => toggle(r.id, r.streamUrl)}
+                onClick={() => toggle(r.id, r.streamUrl, r.kind ?? "direct")}
                 disabled={!available || loading}
                 aria-live="polite"
                 className="mt-3 w-full rounded-full py-2 text-sm font-bold bg-red-600 text-white disabled:bg-zinc-300 disabled:text-zinc-500 disabled:cursor-not-allowed"
