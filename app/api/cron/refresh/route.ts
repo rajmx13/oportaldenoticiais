@@ -4,8 +4,14 @@ import { collectNews, getCacheStatus, invalidateCache } from "@/lib/news";
 
 export const dynamic = "force-dynamic";
 
-// Agendador externo (ex.: cron-job.org): GET /api/cron/refresh a cada hora (0 * * * *),
-// com Authorization: Bearer CRON_SECRET. O vercel.json (Vercel Cron) é ignorado pela Netlify.
+// Agendador: (1) Scheduled Function da Netlify (netlify/functions/
+// giro-news-refresh.mjs, "@hourly") — chama GET /api/cron/refresh com
+// Authorization: Bearer CRON_SECRET; (2) agendador externo (ex.:
+// cron-job.org): GET /api/cron/refresh a cada hora (0 * * * *), com
+// Authorization: Bearer CRON_SECRET. O vercel.json (Vercel Cron) é
+// ignorado pela Netlify. ATENÇÃO: a coleta só é autorizada se
+// CRON_SECRET estiver definido nas variáveis de ambiente da Netlify
+// (a rota exige Bearer quando CRON_SECRET ou ADMIN_PASSWORD existe).
 // POST também aceito (botão "Atualizar agora" do /admin).
 export async function GET(req: NextRequest) { return handle(req); }
 export async function POST(req: NextRequest) { return handle(req); }
