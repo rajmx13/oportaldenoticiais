@@ -1,4 +1,4 @@
-# GIRO NEWS — Informação em Tempo Real
+# O PORTAL DAS NOTÍCIAS — Notícia rápida de hora em hora
 
 Portal de notícias do Brasil e do mundo, com foco na Bahia e em **Jacobina-BA**.
 Next.js (App Router) + React + TypeScript + Tailwind CSS + componentes no estilo Shadcn/UI (componentes próprios com Tailwind, sem CLI do shadcn).
@@ -52,7 +52,7 @@ Veja `.env.example` (sem valores reais — nunca commite `.env.local`):
 2. Na Netlify: **Add new site → Import an existing project** e escolha o repositório. Framework: Next.js (detectado automaticamente; `netlify.toml` já define build `npm run build`, publish `.next` e Node 20).
 3. Em **Site settings → Environment variables**, defina `NEXT_PUBLIC_SITE_NAME` e `NEXT_PUBLIC_SITE_URL` com o domínio final, **e `ADMIN_PASSWORD` + `CRON_SECRET`** (valores fortes e diferentes; guarde-os — a senha do admin não pode ser recuperada depois). Qualquer mudança de variável exige redeploy.
 4. **Cron (a Netlify não agenda chamadas HTTP):** em um agendador externo (ex.: cron-job.org), crie um job a cada hora (`0 * * * *`) chamando `GET https://SEU-SITE.netlify.app/api/cron/refresh` com o cabeçalho `Authorization: Bearer <seu CRON_SECRET>`. Sem o cron, a coleta também ocorre por demanda (primeiro acesso após 60 min invalida o cache) e pelo botão “Atualizar agora” do `/admin`.
-5. Domínio: **Site settings → Domain management → Add a domain** (ex.: `www.gironews.com.br`), aponte o DNS conforme a Netlify indicar (CNAME para `<site>.netlify.app`); o certificado HTTPS é automático.
+5. Domínio: **Site settings → Domain management → Add a domain** (ex.: `oportaldasnoticias.netlify.app`), aponte o DNS conforme a Netlify indicar (CNAME para `<site>.netlify.app`); o certificado HTTPS é automático.
 
 ## Estrutura
 

@@ -27,7 +27,7 @@ export interface CollectionLog {
 
 const parser = new Parser({
   timeout: 10000,
-  headers: { "User-Agent": "GiroNews/1.0 (+https://www.gironews.com.br)" },
+  headers: { "User-Agent": "OPortalDasNoticias/1.0 (+https://oportaldasnoticias.netlify.app)" },
   customFields: { item: [["media:content", "mediaContent", { keepArray: true }], ["media:thumbnail", "mediaThumbnail"]] },
 });
 
@@ -50,7 +50,7 @@ async function fetchFeedXml(url: string): Promise<string> {
   try {
     const res = await fetch(url, {
       signal: ctrl.signal,
-      headers: { "User-Agent": "GiroNews/1.0 (+https://www.gironews.com.br)" },
+      headers: { "User-Agent": "OPortalDasNoticias/1.0 (+https://oportaldasnoticias.netlify.app)" },
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const buf = await res.arrayBuffer();

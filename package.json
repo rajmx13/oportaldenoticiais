@@ -6,7 +6,7 @@
     "react-dom": "18.3.1",
     "rss-parser": "3.13.0"
   },
-  "description": "GIRO NEWS — Informação em Tempo Real. Portal de notícias do Brasil e do mundo, com foco na Bahia e em Jacobina-BA.",
+  "description": "O PORTAL DAS NOTÍCIAS — Notícia rápida de hora em hora. Portal de notícias do Brasil e do mundo, com foco na Bahia e em Jacobina-BA.",
   "devDependencies": {
     "@types/node": "20.14.12",
     "@types/react": "18.3.3",
@@ -16,7 +16,7 @@
     "tailwindcss": "3.4.10",
     "typescript": "5.5.4"
   },
-  "name": "giro-news",
+  "name": "o-portal-das-noticias",
   "private": true,
   "scripts": {
     "build": "next build",

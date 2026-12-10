@@ -1,14 +1,14 @@
-// GIRO NEWS — configuração central.
+// O PORTAL DAS NOTÍCIAS — configuração central.
 // Para trocar o nome do portal, edite NEXT_PUBLIC_SITE_NAME no .env.local
 // ou altere o fallback abaixo. Não é preciso caçar o nome em vários arquivos.
 export const SITE_NAME =
-  process.env.NEXT_PUBLIC_SITE_NAME || "GIRO NEWS";
+  process.env.NEXT_PUBLIC_SITE_NAME || "O PORTAL DAS NOTÍCIAS";
 export const SITE_TAGLINE =
-  process.env.NEXT_PUBLIC_SITE_TAGLINE || "Informação em Tempo Real";
+  process.env.NEXT_PUBLIC_SITE_TAGLINE || "Notícia rápida de hora em hora · Direto ao ponto, sem enrolação";
 export const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL || "https://www.gironews.com.br";
+  process.env.NEXT_PUBLIC_SITE_URL || "https://oportaldasnoticias.netlify.app";
 export const SITE_DESCRIPTION =
-  "Giro News — portal de notícias do Brasil e do mundo, com foco na Bahia e em Jacobina-BA. Informação em tempo real.";
+  "O Portal das Notícias — portal de notícias do Brasil e do mundo, com foco na Bahia e em Jacobina-BA. Notícia rápida de hora em hora.";
 
 export const TIMEZONE = "America/Sao_Paulo";
 export const REFRESH_MINUTES = 60;

@@ -1,12 +1,17 @@
 "use client";
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { CATEGORIES, SITE_NAME, SITE_TAGLINE } from "@/lib/config";
+import { CATEGORIES } from "@/lib/config";
 import Clock from "./Clock";
 
 export default function Header({ onSearch }: { onSearch?: (q: string) => void }) {
   const [dark, setDark] = useState(false);
   const [query, setQuery] = useState("");
+  // Se o arquivo do logotipo ainda não estiver no servidor (ex.: imagens
+  // enviadas depois do código), mostra o nome em texto em vez de uma
+  // imagem quebrada.
+  const [logoOk, setLogoOk] = useState(true);
   useEffect(() => {
     const saved = localStorage.getItem("giro-theme");
     const isDark = saved ? saved === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
@@ -22,11 +27,25 @@ export default function Header({ onSearch }: { onSearch?: (q: string) => void })
   return (
     <header className="sticky top-0 z-40 bg-white dark:bg-zinc-950 border-b dark:border-zinc-800 shadow-sm">
       <div className="max-w-7xl mx-auto px-4 py-3 flex items-center gap-4 flex-wrap">
-        <Link href="/" className="flex items-center gap-3">
-          <span className="bg-red-600 text-white font-black text-2xl px-3 py-1 rounded">GIRO</span>
-          <span className="leading-tight">
-            <span className="block font-black text-xl tracking-tight">{SITE_NAME}</span>
-            <span className="block text-xs text-zinc-500 dark:text-zinc-400">{SITE_TAGLINE}</span>
+        <Link href="/" className="flex items-center gap-3" aria-label="O Portal das Notícias — página inicial">
+          {/* O logotipo (JPG, fundo branco) já contém o nome e o slogan;
+              por isso vai dentro de um container branco arredondado, que
+              mantém o contraste também no modo escuro. Imagem cortada nas
+              bordas brancas (945x320) para ficar legível a ~44px de altura. */}
+          <span className="bg-white rounded-lg px-2 py-1 shadow-sm">
+            {logoOk ? (
+              <Image
+                src="/logo-o-portal-das-noticias.jpg"
+                alt="O Portal das Notícias — Notícia rápida de hora em hora"
+                width={945}
+                height={320}
+                className="h-11 w-auto"
+                priority
+                onError={() => setLogoOk(false)}
+              />
+            ) : (
+              <span className="font-black text-lg tracking-tight text-zinc-900">O PORTAL DAS NOTÍCIAS</span>
+            )}
           </span>
         </Link>
         <div className="flex-1 min-w-[200px]">

@@ -1,4 +1,4 @@
-// Giro News — atualização horária na Netlify (Scheduled Function).
+// O Portal das Notícias — atualização horária na Netlify (Scheduled Function).
 // Substitui o cron do vercel.json, que a Netlify ignora.
 // A cada hora (UTC, minuto 0), chama a rota existente /api/cron/refresh
 // com o Bearer CRON_SECRET — a mesma autenticação que a rota já aceita.
@@ -7,7 +7,7 @@ export default async (req) => {
   const base =
     process.env.URL ||
     process.env.NEXT_PUBLIC_SITE_URL ||
-    "https://www.gironews.com.br";
+    "https://oportaldasnoticias.netlify.app";
   const secret = process.env.CRON_SECRET || "";
   const res = await fetch(`${base.replace(/\/$/, "")}/api/cron/refresh`, {
     method: "GET",

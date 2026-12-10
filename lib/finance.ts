@@ -25,7 +25,7 @@ async function fetchJson(url: string, timeoutMs = 8000): Promise<unknown> {
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
-    const res = await fetch(url, { signal: ctrl.signal, headers: { "User-Agent": "GiroNews/1.0" }, next: { revalidate: 300 } });
+    const res = await fetch(url, { signal: ctrl.signal, headers: { "User-Agent": "OPortalDasNoticias/1.0" }, next: { revalidate: 300 } });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     return await res.json();
   } finally { clearTimeout(t); }

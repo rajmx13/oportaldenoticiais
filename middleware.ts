@@ -1,4 +1,4 @@
-// GIRO NEWS — proteção do /admin com senha via variável de ambiente.
+// O PORTAL DAS NOTÍCIAS — proteção do /admin com senha via variável de ambiente.
 // Sem dependência nova e sem Supabase: HTTP Basic Auth (usuário "admin",
 // senha ADMIN_PASSWORD). Em produção, se ADMIN_PASSWORD não estiver
 // definida, o /admin fica bloqueado (fail closed). Em desenvolvimento
@@ -13,7 +13,7 @@ import { NextRequest, NextResponse } from "next/server";
 function unauthorized(message: string) {
   return new NextResponse(message, {
     status: 401,
-    headers: { "WWW-Authenticate": 'Basic realm="Giro News Admin"' },
+    headers: { "WWW-Authenticate": 'Basic realm="O Portal das Notícias Admin"' },
   });
 }
 
