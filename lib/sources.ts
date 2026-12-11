@@ -36,19 +36,22 @@ export const DEFAULT_SOURCES: NewsSource[] = [
   { id: "gn-economia", name: "Google News — Economia", url: gn("economia Brasil"), category: "Economia", active: true, type: "google-news" },
   { id: "gn-mundo", name: "Google News — Mundo", url: gn("mundo"), category: "Mundo", active: true, type: "google-news" },
   { id: "gn-guerras", name: "Google News — Guerras e conflitos", url: gn("guerra conflito Ucrânia Gaza"), category: "Guerras e conflitos", active: true, type: "google-news" },
+  // Mundo e Guerras e conflitos SÓ com fontes em português: os feeds
+  // diretos em inglês (BBC World, Reuters, AP, Al Jazeera, Guardian,
+  // France 24 EN) foram removidos porque publicavam títulos em inglês.
+  // A BBC News Brasil (feed verificado, pt-BR) cobre o noticiário
+  // internacional; o Google News pt-BR completa a cobertura. Qualquer
+  // item em inglês que ainda escapar é filtrado em lib/news.ts.
+  { id: "bbc-brasil-mundo", name: "BBC News Brasil", url: "https://www.bbc.com/portuguese/index.xml", category: "Mundo", active: true, type: "rss" },
+  { id: "gn-internacional", name: "Google News — Internacional", url: gn("notícias internacionais"), category: "Mundo", active: true, type: "google-news" },
+  { id: "gn-guerras-2", name: "Google News — Guerras e conflitos II", url: gn("Gaza Ucrânia Israel guerra"), category: "Guerras e conflitos", active: true, type: "google-news" },
+  { id: "dw", name: "Deutsche Welle", url: "https://rss.dw.com/rdf/rss-br-all", category: "Mundo", active: true, type: "rss" },
   { id: "gn-clima", name: "Google News — Clima e meio ambiente", url: gn("clima meio ambiente Brasil"), category: "Clima e meio ambiente", active: true, type: "google-news" },
   { id: "gn-tecnologia", name: "Google News — Tecnologia", url: gn("tecnologia"), category: "Tecnologia", active: true, type: "google-news" },
   { id: "gn-saude", name: "Google News — Saúde", url: gn("saúde Brasil"), category: "Saúde", active: true, type: "google-news" },
   { id: "gn-esportes", name: "Google News — Esportes", url: gn("esportes Brasil"), category: "Esportes", active: true, type: "google-news" },
   { id: "gn-entretenimento", name: "Google News — Entretenimento", url: gn("entretenimento Brasil"), category: "Entretenimento", active: true, type: "google-news" },
   { id: "gn-destaques", name: "Google News — Destaques Brasil", url: gn("Brasil notícias"), category: "Destaques", active: true, type: "google-news" },
-  { id: "bbc-world", name: "BBC News", url: "https://feeds.bbci.co.uk/news/rss.xml", category: "Mundo", active: true, type: "rss" },
-  { id: "reuters", name: "Reuters", url: "https://www.reutersagency.com/feed/?best-topics=world&post_type=best", category: "Mundo", active: true, type: "rss" },
-  { id: "ap", name: "AP News", url: "https://apnews.com/hub/ap-top-news/rss", category: "Mundo", active: true, type: "rss" },
-  { id: "al-jazeera", name: "Al Jazeera", url: "https://www.aljazeera.com/xml/rss/all.xml", category: "Guerras e conflitos", active: true, type: "rss" },
-  { id: "dw", name: "Deutsche Welle", url: "https://rss.dw.com/rdf/rss-br-all", category: "Mundo", active: true, type: "rss" },
-  { id: "guardian", name: "The Guardian", url: "https://www.theguardian.com/world/rss", category: "Mundo", active: true, type: "rss" },
-  { id: "france24", name: "France 24", url: "https://www.france24.com/en/rss", category: "Mundo", active: true, type: "rss" },
 ];
 
 export function getActiveSources(sources: NewsSource[] = DEFAULT_SOURCES): NewsSource[] {

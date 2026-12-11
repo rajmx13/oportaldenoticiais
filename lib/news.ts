@@ -145,6 +145,33 @@ export function prioritizeLast24h(items: NewsItem[]): NewsItem[] {
   return [...recent, ...older];
 }
 
+// Mundo e Guerras e conflitos são publicados SEMPRE em português.
+// O Google News pt-BR às vezes traz um item em inglês no meio dos
+// resultados; esses itens são descartados aqui (a cobertura em pt-BR
+// das mesmas histórias continua vindo das fontes brasileiras). Não há
+// tradução automática externa: os serviços gratuitos sem chave são
+// limitados por cota e falham com frequência, e um texto traduzido
+// pela metade seria pior do que filtrar o item em inglês.
+const PT_HITS = [" de ", " da ", " do ", " em ", " para ", " com ", " por ", " que ", " os ", " as ", " um ", " uma ", " diz ", " após ", " contra ", " sobre ", " entre ", " governo ", " presidente ", " brasil ", " são ", " não ", " mais ", " como ", " está ", " foram ", " pela ", " pelo ", " ao ", " aos ", " diz ", " anunciou ", " afirmou "];
+const EN_HITS = [" the ", " and ", " of ", " to ", " in ", " for ", " on ", " with ", " after ", " says ", " said ", " will ", " from ", " by ", " as ", " at ", " is ", " are ", " was ", " were ", " new ", " more ", " over ", " amid ", " strikes ", " kills ", " dead ", " trump ", " house ", " white ", " breaking ", " live ", " updates ", " war ", " troops ", " missile "];
+function looksEnglish(text: string): boolean {
+  const t = ` ${text.toLowerCase().replace(/[^a-zà-ú\s]/g, " ")} `;
+  let pt = 0; let en = 0;
+  for (const w of PT_HITS) if (t.includes(w)) pt++;
+  for (const w of EN_HITS) if (t.includes(w)) en++;
+  // Acentos são forte sinal de português.
+  if (/[çãõáéíóúâêôàü]/.test(text)) pt += 3;
+  return en >= 2 && en > pt;
+}
+
+export function filterEnglishOut(items: NewsItem[]): NewsItem[] {
+  return items.filter(
+    (i) =>
+      (i.category !== "Mundo" && i.category !== "Guerras e conflitos") ||
+      !looksEnglish(`${i.title} ${i.summary}`),
+  );
+}
+
 export async function collectNews(sources: NewsSource[] = DEFAULT_SOURCES): Promise<CacheEntry> {
   if (cache && Date.now() - +new Date(cache.fetchedAt) < CACHE_TTL_MS) return cache;
   if (inFlight) return inFlight;
@@ -153,7 +180,7 @@ export async function collectNews(sources: NewsSource[] = DEFAULT_SOURCES): Prom
     const results = await Promise.all(active.map(fetchSource));
     const all = results.flatMap((r) => r.items);
     const errors = results.flatMap((r) => (r.error ? [r.error] : []));
-    const deduped = prioritizeLast24h(dedupeAndGroup(all));
+    const deduped = filterEnglishOut(prioritizeLast24h(dedupeAndGroup(all)));
     const logs: CollectionLog[] = active.map((s, i) => ({
       at: new Date().toISOString(),
       category: s.category,

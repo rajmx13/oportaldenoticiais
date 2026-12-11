@@ -5,3 +5,12 @@
 html { scroll-behavior: smooth; }
 body { @apply bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100; }
 .line-clamp-3 { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* Letreiro AO VIVO: rolagem lenta da direita para a esquerda em loop.
+   O trilho contém o conteúdo duplicado e desloca -50% (uma metade
+   inteira), por isso o giro é contínuo, sem salto. Passar o mouse sobre
+   a faixa pausa a animação; ao sair, ela retoma de onde parou. */
+@keyframes ticker-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.ticker-track { animation: ticker-scroll 75s linear infinite; }
+.ticker:hover .ticker-track { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .ticker-track { animation: none; } }
