@@ -6,7 +6,7 @@ export const SITE_NAME =
 export const SITE_TAGLINE =
   process.env.NEXT_PUBLIC_SITE_TAGLINE || "Notícia rápida de hora em hora · Direto ao ponto, sem enrolação";
 export const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL || "https://oportaldasnoticias.netlify.app";
+  process.env.NEXT_PUBLIC_SITE_URL || "https://oportaldenoticiais-production.up.railway.app";
 export const SITE_DESCRIPTION =
   "O Portal das Notícias — portal de notícias do Brasil e do mundo, com foco na Bahia e em Jacobina-BA. Notícia rápida de hora em hora.";
 

@@ -24,7 +24,7 @@
     "lint": "next lint",
     "postbuild": "cp -r public .next/standalone/ && mkdir -p .next/standalone/.next && cp -r .next/static/. .next/standalone/.next/static/",
     "refresh": "node scripts/refresh-news.mjs",
-    "start": "node .next/standalone/server.js",
+    "start": "HOSTNAME=:: node .next/standalone/server.js",
     "typecheck": "tsc --noEmit"
   },
   "version": "1.0.0"
