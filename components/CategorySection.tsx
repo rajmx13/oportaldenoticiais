@@ -17,9 +17,9 @@ export default function CategorySection({ category, items, fetchedAt, layout }: 
   return (
     <section id={category} className={`scroll-mt-20 border-t-[3px] ${colors.border} pt-4`}>
       <div className="flex items-baseline gap-x-3 gap-y-1 flex-wrap mb-5">
-        <h2 className={`text-2xl md:text-3xl font-extrabold uppercase tracking-tight ${colors.text}`}>{category}</h2>
+        <h2 className={`text-[22px] md:text-3xl font-extrabold uppercase tracking-tight ${colors.text}`}>{category}</h2>
         <span className="text-[13px] text-zinc-500 dark:text-zinc-400">{items.length} notícias · Atualizado às {updated}</span>
-        <div className="ml-auto flex gap-2 text-sm">
+        <div className="ml-auto flex gap-2 text-[13px] sm:text-sm">
           <button onClick={() => setOpen(!open)} className="border dark:border-zinc-700 rounded-full px-3 py-1 hover:border-zinc-400 transition-colors">{open ? "Recolher ▲" : "Expandir ▼"}</button>
           <button
             onClick={async () => { setRefreshing(true); await fetch("/api/news?refresh=1", { cache: "no-store" }); setRefreshing(false); window.location.reload(); }}

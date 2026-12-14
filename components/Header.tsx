@@ -57,7 +57,7 @@ export default function Header({ onSearch }: { onSearch?: (q: string) => void })
                     alt="O Portal das Notícias — Notícia rápida de hora em hora"
                     width={945}
                     height={320}
-                    className="h-24 sm:h-28 w-auto mx-auto"
+                    className="h-20 min-[400px]:h-24 sm:h-28 w-auto max-w-full mx-auto"
                     priority
                     onError={() => setLogoOk(false)}
                   />
@@ -66,7 +66,7 @@ export default function Header({ onSearch }: { onSearch?: (q: string) => void })
                 )}
               </span>
             </Link>
-            <p className="mt-2.5 text-base sm:text-lg font-extrabold tracking-tight text-brand">
+            <p className="mt-2.5 px-2 text-[15px] sm:text-lg font-extrabold tracking-tight text-brand text-balance">
               {sloganMain}{sloganRest.length ? <> · {sloganRest.join(" · ")}</> : null}
             </p>
             <div className="mt-4 max-w-md mx-auto relative">
@@ -83,9 +83,9 @@ export default function Header({ onSearch }: { onSearch?: (q: string) => void })
         </div>
       </header>
       <nav className="sticky top-0 z-40 bg-white/95 dark:bg-zinc-950/95 backdrop-blur border-t-[3px] border-ink dark:border-zinc-100 border-b border-b-zinc-200 dark:border-b-zinc-800" aria-label="Categorias">
-        <div className="max-w-7xl mx-auto px-4 flex gap-x-3.5 gap-y-1 overflow-x-auto lg:overflow-visible lg:flex-wrap no-scrollbar whitespace-nowrap text-[13px] font-bold tracking-tight py-2.5">
+        <div className="max-w-7xl mx-auto px-4 flex gap-x-4 lg:gap-x-3.5 gap-y-1 overflow-x-auto lg:overflow-visible lg:flex-wrap no-scrollbar whitespace-nowrap text-sm lg:text-[13px] font-bold tracking-tight py-2.5">
           {CATEGORIES.map((c, i) => (
-            <a key={c} href={`#${encodeURIComponent(c)}`} className={`hover:text-brand transition-colors ${i === 0 ? "text-brand" : ""}`}>
+            <a key={c} href={`#${encodeURIComponent(c)}`} className={`py-1 hover:text-brand transition-colors ${i === 0 ? "text-brand" : ""}`}>
               {c}
             </a>
           ))}

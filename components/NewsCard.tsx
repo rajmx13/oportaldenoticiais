@@ -22,7 +22,7 @@ export default function NewsCard({ item, featured }: { item: NewsItem; featured?
           <img src={item.image} alt="" loading="lazy" className="w-full aspect-video object-cover transition-transform duration-200 hover:scale-[1.02]" />
         </a>
       ) : null}
-      <h3 className={`font-serif font-bold leading-snug tracking-tight mt-3 ${featured ? "text-2xl sm:text-3xl" : "text-[21px]"}`}>
+      <h3 className={`font-serif font-bold leading-snug tracking-tight mt-3 break-words ${featured ? "text-2xl sm:text-3xl" : "text-xl sm:text-[21px]"}`}>
         <a href={item.link} target="_blank" rel="noopener noreferrer" className="hover:underline decoration-2 underline-offset-4">{item.title}</a>
       </h3>
       {item.summary ? <p className="text-[15px] text-zinc-600 dark:text-zinc-300 mt-1.5 line-clamp-3">{item.summary}</p> : null}

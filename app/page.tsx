@@ -21,9 +21,9 @@ export default async function Home() {
       <Header />
       <Ticker items={items} />
       <FinanceBar finance={finance} />
-      <main className="max-w-7xl mx-auto px-4 py-7 space-y-10">
+      <main className="max-w-7xl mx-auto px-4 py-5 sm:py-7 space-y-8 sm:space-y-10">
         <LeadStory items={items} />
-        <div className="grid gap-10 lg:grid-cols-2">
+        <div className="grid gap-8 lg:gap-10 lg:grid-cols-2">
           <RadioPlayer />
           <WeatherCard weather={weather} />
         </div>

@@ -151,7 +151,7 @@ export default function RadioPlayer() {
                 disabled={!available || loading}
                 aria-live="polite"
                 aria-label={playing ? `Pausar ${r.name}` : `Ouvir ${r.name}`}
-                className={`w-12 h-12 shrink-0 rounded-full grid place-items-center text-base transition-colors ${
+                className={`w-11 h-11 sm:w-12 sm:h-12 shrink-0 rounded-full grid place-items-center text-base transition-colors ${
                   playing
                     ? "bg-brand text-white"
                     : available
@@ -160,7 +160,7 @@ export default function RadioPlayer() {
                 }`}
               >{playing ? "❚❚" : loading ? "…" : "▶"}</button>
               <div className="min-w-0">
-                <p className="font-extrabold leading-tight">{r.name}</p>
+                <p className="font-extrabold leading-tight text-[15px] sm:text-base">{r.name}</p>
                 <p className="text-sm text-zinc-500 dark:text-zinc-400">{r.frequency} · Jacobina</p>
                 {failed ? (
                   <p className="text-[13px] text-red-600 dark:text-red-400 mt-0.5">

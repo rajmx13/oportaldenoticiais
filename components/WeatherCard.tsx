@@ -14,7 +14,7 @@ export default function WeatherCard({ weather }: { weather: WeatherData }) {
         <p className="text-sm mt-2 text-zinc-500 dark:text-zinc-400">Previsão indisponível no momento (Open-Meteo não respondeu).</p>
       ) : (
         <div className="flex items-end gap-4 mt-2">
-          <p className="text-5xl font-extrabold tracking-tight tabular-nums leading-none">{c.temperature.toFixed(0)}°</p>
+          <p className="text-4xl sm:text-5xl font-extrabold tracking-tight tabular-nums leading-none">{c.temperature.toFixed(0)}°</p>
           <p className="text-sm text-zinc-600 dark:text-zinc-300 pb-0.5">
             {weatherLabel(c.code)} · sensação {c.feelsLike?.toFixed(0) ?? "—"}°
             <br />
@@ -22,7 +22,7 @@ export default function WeatherCard({ weather }: { weather: WeatherData }) {
           </p>
         </div>
       )}
-      <div className="grid grid-cols-7 gap-2 mt-4">
+      <div className="grid grid-cols-4 min-[520px]:grid-cols-7 gap-x-2 gap-y-3 mt-4">
         {weather.daily.map((d) => (
           <div key={d.date} className="min-w-0 text-[13px] text-zinc-500 dark:text-zinc-400 tabular-nums">
             <p className="font-bold capitalize text-zinc-800 dark:text-zinc-100 text-sm">{fmtDay(d.date)}</p>

@@ -56,7 +56,7 @@ export default function LeadStory({ items }: { items: NewsItem[] }) {
   if (!main) return null;
   const mainColors = CATEGORY_COLORS[main.category] ?? DEFAULT_CATEGORY_COLOR;
   return (
-    <section aria-label="Manchete principal" className="grid gap-8 lg:grid-cols-3">
+    <section aria-label="Manchete principal" className="grid gap-6 lg:gap-8 lg:grid-cols-3">
       <article className="lg:col-span-2">
         {main.image ? (
           <a href={main.link} target="_blank" rel="noopener noreferrer" className="block overflow-hidden rounded-xl">
@@ -65,7 +65,7 @@ export default function LeadStory({ items }: { items: NewsItem[] }) {
           </a>
         ) : null}
         <p className={`mt-4 text-[13px] font-extrabold uppercase tracking-widest ${mainColors.text}`}>{main.category}</p>
-        <h2 className="font-serif font-black text-3xl sm:text-4xl leading-[1.08] tracking-tight mt-1.5">
+        <h2 className="font-serif font-black text-[26px] sm:text-4xl leading-[1.1] tracking-tight mt-1.5 break-words">
           <a href={main.link} target="_blank" rel="noopener noreferrer" className="hover:underline decoration-2 underline-offset-4">{main.title}</a>
         </h2>
         {main.summary ? <p className="mt-3 text-base text-zinc-600 dark:text-zinc-300 max-w-[62ch] line-clamp-3">{main.summary}</p> : null}
@@ -77,9 +77,9 @@ export default function LeadStory({ items }: { items: NewsItem[] }) {
         {side.map((n) => {
           const colors = CATEGORY_COLORS[n.category] ?? DEFAULT_CATEGORY_COLOR;
           return (
-            <article key={n.id} className="py-5 first:pt-0 last:pb-0">
+            <article key={n.id} className="py-4 sm:py-5 first:pt-0 last:pb-0">
               <p className={`text-[13px] font-extrabold uppercase tracking-widest ${colors.text}`}>{n.category}</p>
-              <h3 className="font-serif font-bold text-xl leading-snug tracking-tight mt-1">
+              <h3 className="font-serif font-bold text-lg sm:text-xl leading-snug tracking-tight mt-1 break-words">
                 <a href={n.link} target="_blank" rel="noopener noreferrer" className="hover:underline decoration-2 underline-offset-4">{n.title}</a>
               </h3>
               <p className="mt-2 text-[13px] text-zinc-500 dark:text-zinc-400">
