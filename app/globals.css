@@ -9,8 +9,10 @@ body { @apply bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100; }
 /* Letreiro AO VIVO: rolagem lenta da direita para a esquerda em loop.
    O trilho contém o conteúdo duplicado e desloca -50% (uma metade
    inteira), por isso o giro é contínuo, sem salto. Passar o mouse sobre
-   a faixa pausa a animação; ao sair, ela retoma de onde parou. */
+   a faixa pausa a animação; ao sair, ela retoma de onde parou.
+   Sem a regra de prefers-reduced-motion: ela desligava o letreiro em
+   aparelhos com "reduzir animações" ativado, e o dono do portal quer
+   o letreiro sempre deslizando. */
 @keyframes ticker-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-.ticker-track { animation: ticker-scroll 75s linear infinite; }
+.ticker-track { animation: ticker-scroll 50s linear infinite; will-change: transform; }
 .ticker:hover .ticker-track { animation-play-state: paused; }
-@media (prefers-reduced-motion: reduce) { .ticker-track { animation: none; } }
