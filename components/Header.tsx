@@ -83,7 +83,7 @@ export default function Header({ onSearch }: { onSearch?: (q: string) => void })
         </div>
       </header>
       <nav className="sticky top-0 z-40 bg-white/95 dark:bg-zinc-950/95 backdrop-blur border-t-[3px] border-ink dark:border-zinc-100 border-b border-b-zinc-200 dark:border-b-zinc-800" aria-label="Categorias">
-        <div className="max-w-7xl mx-auto px-4 flex gap-4 xl:gap-5 overflow-x-auto no-scrollbar whitespace-nowrap text-sm xl:text-[15px] font-bold py-2.5">
+        <div className="max-w-7xl mx-auto px-4 flex gap-x-3.5 gap-y-1 overflow-x-auto lg:overflow-visible lg:flex-wrap no-scrollbar whitespace-nowrap text-[13px] font-bold tracking-tight py-2.5">
           {CATEGORIES.map((c, i) => (
             <a key={c} href={`#${encodeURIComponent(c)}`} className={`hover:text-brand transition-colors ${i === 0 ? "text-brand" : ""}`}>
               {c}
