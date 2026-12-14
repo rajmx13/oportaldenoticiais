@@ -1,5 +1,6 @@
 import type { WeatherData } from "@/lib/weather";
 import { weatherLabel } from "@/lib/weather";
+import { TIMEZONE } from "@/lib/config";
 
 export default function WeatherCard({ weather }: { weather: WeatherData }) {
   const c = weather.current;
@@ -26,7 +27,7 @@ export default function WeatherCard({ weather }: { weather: WeatherData }) {
           </div>
         ))}
       </div>
-      <p className="text-[11px] opacity-70 mt-2">Fonte: Open-Meteo · {weather.fetchedAt ? new Date(weather.fetchedAt).toLocaleTimeString("pt-BR") : ""}</p>
+      <p className="text-[11px] opacity-70 mt-2">Fonte: Open-Meteo · {weather.fetchedAt ? new Date(weather.fetchedAt).toLocaleTimeString("pt-BR", { timeZone: TIMEZONE }) : ""}</p>
     </section>
   );
 }

@@ -30,6 +30,7 @@ export const DEFAULT_SOURCES: NewsSource[] = [
   { id: "correio24h", name: "Correio 24h", url: "https://www.correio24horas.com.br/rss/", category: "Bahia", active: true, type: "rss" },
   { id: "a-tarde", name: "A Tarde", url: "https://atarde.com.br/rss", category: "Bahia", active: true, type: "rss" },
   { id: "gn-jacobina", name: "Google News — Jacobina", url: gn("Jacobina Bahia"), category: "Jacobina", active: true, type: "google-news" },
+  { id: "reporter-fala-serio", name: "Repórter Fala Sério", url: "https://www.reporterfalaserio.com/feeds/posts/default?alt=rss", category: "Jacobina", active: true, type: "rss" },
   { id: "gn-jacobina-policia", name: "Google News — Polícia Jacobina", url: gn("Jacobina Bahia polícia"), category: "Polícia", active: true, type: "google-news" },
   { id: "gn-policia", name: "Google News — Polícia Bahia", url: gn("Bahia polícia"), category: "Polícia", active: true, type: "google-news" },
   { id: "gn-politica", name: "Google News — Política", url: gn("política Brasil"), category: "Política", active: true, type: "google-news" },

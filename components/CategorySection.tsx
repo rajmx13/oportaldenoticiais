@@ -2,6 +2,7 @@
 import { useState } from "react";
 import type { NewsItem } from "@/lib/news";
 import NewsCard from "./NewsCard";
+import { TIMEZONE } from "@/lib/config";
 
 // Cor de destaque própria de cada editoria — título, barra colorida e
 // linha divisória usam a mesma cor. Tons escolhidos com bom contraste
@@ -29,7 +30,7 @@ export default function CategorySection({ category, items, fetchedAt, layout }: 
   const [visible, setVisible] = useState(6);
   const [refreshing, setRefreshing] = useState(false);
   const shown = items.slice(0, visible);
-  const updated = fetchedAt ? new Date(fetchedAt).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) : "—";
+  const updated = fetchedAt ? new Date(fetchedAt).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", timeZone: TIMEZONE }) : "—";
   const colors = CATEGORY_COLORS[category] ?? DEFAULT_COLOR;
   return (
     <section id={category} className={`scroll-mt-32 border-t-2 ${colors.border} pt-5`}>

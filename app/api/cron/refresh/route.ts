@@ -1,5 +1,6 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { collectNews, getCacheStatus, invalidateCache } from "@/lib/news";
 
 export const dynamic = "force-dynamic";
@@ -41,6 +42,9 @@ async function handle(req: NextRequest) {
   try {
     invalidateCache();
     const data = await collectNews();
+    // Sem isto, a home (ISR, revalidate=3600) continua servindo a versão
+    // antiga até um visitante chegar depois do cache expirar.
+    revalidatePath("/");
     return NextResponse.json({ ok: true, fetchedAt: data.fetchedAt, count: data.items.length, errors: data.logs.flatMap((l) => l.errors) });
   } catch (e) {
     return NextResponse.json({ ok: false, error: e instanceof Error ? e.message : "Falha na coleta", status: getCacheStatus() }, { status: 500 });

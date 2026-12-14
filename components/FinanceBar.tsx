@@ -1,5 +1,6 @@
 import type { FinanceData } from "@/lib/finance";
 import { formatBRL, formatPct } from "@/lib/finance";
+import { TIMEZONE } from "@/lib/config";
 
 function Item({ label, value, change }: { label: string; value: string; change?: string }) {
   return (
@@ -12,7 +13,7 @@ function Item({ label, value, change }: { label: string; value: string; change?:
 }
 
 export default function FinanceBar({ finance }: { finance: FinanceData }) {
-  const updated = finance.fetchedAt ? new Date(finance.fetchedAt).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) : "—";
+  const updated = finance.fetchedAt ? new Date(finance.fetchedAt).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", timeZone: TIMEZONE }) : "—";
   return (
     <div className="bg-white dark:bg-zinc-900 border-b dark:border-zinc-800 overflow-x-auto" aria-label="Indicadores financeiros">
       <div className="max-w-7xl mx-auto px-2 py-2 flex items-center whitespace-nowrap">
