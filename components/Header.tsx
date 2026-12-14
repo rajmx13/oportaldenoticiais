@@ -57,7 +57,7 @@ export default function Header({ onSearch }: { onSearch?: (q: string) => void })
                     alt="O Portal das Notícias — Notícia rápida de hora em hora"
                     width={945}
                     height={320}
-                    className="h-20 sm:h-24 w-auto mx-auto"
+                    className="h-24 sm:h-28 w-auto mx-auto"
                     priority
                     onError={() => setLogoOk(false)}
                   />
@@ -66,16 +66,16 @@ export default function Header({ onSearch }: { onSearch?: (q: string) => void })
                 )}
               </span>
             </Link>
-            <p className="mt-2 text-sm sm:text-[15px] text-zinc-500 dark:text-zinc-400">
-              <strong className="text-brand">{sloganMain}</strong>
-              {sloganRest.length ? <> · {sloganRest.join(" · ")}</> : null}
+            <p className="mt-2.5 text-base sm:text-lg font-extrabold tracking-tight text-brand">
+              {sloganMain}{sloganRest.length ? <> · {sloganRest.join(" · ")}</> : null}
             </p>
-            <div className="mt-4 max-w-md mx-auto">
+            <div className="mt-4 max-w-md mx-auto relative">
+              <span aria-hidden="true" className="absolute left-4 top-1/2 -translate-y-1/2 text-lg">🔍</span>
               <input
                 value={query}
                 onChange={(e) => { setQuery(e.target.value); onSearch?.(e.target.value); window.dispatchEvent(new CustomEvent("giro-search", { detail: e.target.value })); }}
                 placeholder="Buscar notícias por palavra-chave…"
-                className="w-full rounded-full border dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 px-4 py-2 text-sm outline-none focus:ring-2 focus:ring-brand"
+                className="w-full rounded-full border-2 border-zinc-300 dark:border-zinc-600 bg-white dark:bg-zinc-900 pl-11 pr-4 py-2.5 text-[15px] font-medium shadow-sm placeholder:text-zinc-500 dark:placeholder:text-zinc-400 outline-none focus:border-brand focus:ring-2 focus:ring-brand/40"
                 aria-label="Buscar notícias"
               />
             </div>

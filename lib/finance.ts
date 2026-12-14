@@ -5,6 +5,8 @@ export interface Quote { value: number | null; changePct: number | null; updated
 export interface FinanceData {
   dollar: { buy: number | null; sell: number | null; changePct: number | null; updatedAt: string | null; source: "awesome" | "ptax" | null };
   euro: { buy: number | null; sell: number | null; changePct: number | null; updatedAt: string | null; source: "awesome" | "ptax" | null };
+  // Ouro em R$ por onça troy (XAU-BRL, AwesomeAPI).
+  gold: { brl: number | null; changePct: number | null; updatedAt: string | null };
   bitcoin: { brl: number | null; usd: number | null; change24h: number | null; updatedAt: string | null };
   ethereum: { brl: number | null; usd: number | null; change24h: number | null; updatedAt: string | null };
   ibovespa: Quote;
@@ -93,6 +95,7 @@ export async function getFinance(): Promise<FinanceData> {
   const empty: FinanceData = {
     dollar: { buy: null, sell: null, changePct: null, updatedAt: null, source: null },
     euro: { buy: null, sell: null, changePct: null, updatedAt: null, source: null },
+    gold: { brl: null, changePct: null, updatedAt: null },
     bitcoin: { brl: null, usd: null, change24h: null, updatedAt: null },
     ethereum: { brl: null, usd: null, change24h: null, updatedAt: null },
     ibovespa: { value: null, changePct: null, updatedAt: null },
@@ -104,10 +107,12 @@ export async function getFinance(): Promise<FinanceData> {
   // a partir da Netlify (ainda "indisponível" no ar mesmo com retentativa),
   // por isso há fallback para a PTAX do Banco Central abaixo.
   try {
-    const data = await fetchJsonWithRetry("https://economia.awesomeapi.com.br/json/last/USD-BRL,EUR-BRL") as Record<string, { bid?: string; ask?: string; pctChange?: string; create_date?: string }>;
+    const data = await fetchJsonWithRetry("https://economia.awesomeapi.com.br/json/last/USD-BRL,EUR-BRL,XAU-BRL") as Record<string, { bid?: string; ask?: string; pctChange?: string; create_date?: string }>;
     const usd = data?.USDBRL; const eur = data?.EURBRL;
     if (usd) empty.dollar = { buy: toNum(usd.bid), sell: toNum(usd.ask), changePct: toNum(usd.pctChange), updatedAt: usd.create_date ?? null, source: "awesome" };
     if (eur) empty.euro = { buy: toNum(eur.bid), sell: toNum(eur.ask), changePct: toNum(eur.pctChange), updatedAt: eur.create_date ?? null, source: "awesome" };
+    const xau = data?.XAUBRL;
+    if (xau) empty.gold = { brl: toNum(xau.bid), changePct: toNum(xau.pctChange), updatedAt: xau.create_date ?? null };
   } catch { /* tenta o fallback PTAX abaixo */ }
 
   // Fallback dólar/euro — PTAX do Banco Central (OlinDA, sem chave).

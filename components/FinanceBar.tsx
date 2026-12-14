@@ -30,6 +30,7 @@ export default function FinanceBar({ finance }: { finance: FinanceData }) {
         <Item label={`Dólar comercial${finance.dollar.source === "ptax" ? " (PTAX)" : ""}`} value={formatBRL(finance.dollar.buy)} change={formatPct(finance.dollar.changePct)} />
         <Item label="Dólar venda" value={formatBRL(finance.dollar.sell)} />
         <Item label={`Euro${finance.euro.source === "ptax" ? " (PTAX)" : ""}`} value={formatBRL(finance.euro.buy)} change={formatPct(finance.euro.changePct)} />
+        <Item label="Ouro (onça)" value={formatBRL(finance.gold.brl)} change={formatPct(finance.gold.changePct)} />
         <Item label="Bitcoin" value={formatBRL(finance.bitcoin.brl)} change={formatPct(finance.bitcoin.change24h)} />
         <Item label="Ethereum" value={formatBRL(finance.ethereum.brl)} change={formatPct(finance.ethereum.change24h)} />
         <Item label="Ibovespa" value={finance.ibovespa.value === null ? "indisponível" : finance.ibovespa.value.toLocaleString("pt-BR")} change={formatPct(finance.ibovespa.changePct)} />
