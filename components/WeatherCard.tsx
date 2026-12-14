@@ -22,12 +22,13 @@ export default function WeatherCard({ weather }: { weather: WeatherData }) {
           </p>
         </div>
       )}
-      <div className="flex gap-5 mt-4 overflow-x-auto pb-1">
+      <div className="grid grid-cols-7 gap-2 mt-4">
         {weather.daily.map((d) => (
-          <div key={d.date} className="shrink-0 text-[13px] text-zinc-500 dark:text-zinc-400 tabular-nums">
+          <div key={d.date} className="min-w-0 text-[13px] text-zinc-500 dark:text-zinc-400 tabular-nums">
             <p className="font-bold capitalize text-zinc-800 dark:text-zinc-100 text-sm">{fmtDay(d.date)}</p>
             <p>{d.max?.toFixed(0) ?? "—"}° / {d.min?.toFixed(0) ?? "—"}°</p>
-            <p>{weatherLabel(d.code)}{d.precipitationProb !== null ? ` · 🌧 ${d.precipitationProb}%` : ""}</p>
+            <p className="truncate" title={weatherLabel(d.code)}>{weatherLabel(d.code)}</p>
+            {d.precipitationProb !== null ? <p>🌧 {d.precipitationProb}%</p> : null}
           </div>
         ))}
       </div>

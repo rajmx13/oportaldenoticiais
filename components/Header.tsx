@@ -37,7 +37,7 @@ export default function Header({ onSearch }: { onSearch?: (q: string) => void })
       <header className="bg-white dark:bg-zinc-950">
         <div className="max-w-7xl mx-auto px-4 pt-3">
           <div className="flex items-center justify-between gap-3 text-[13px] text-zinc-500 dark:text-zinc-400 border-b dark:border-zinc-800 pb-2.5">
-            <span className="capitalize truncate">{today || " "}</span>
+            <span className="first-letter:uppercase truncate">{today || " "}</span>
             <span className="flex items-center gap-3 shrink-0">
               <span className="hidden sm:inline">Jacobina-BA · <Clock /></span>
               <span className="sm:hidden"><Clock /></span>
@@ -83,7 +83,7 @@ export default function Header({ onSearch }: { onSearch?: (q: string) => void })
         </div>
       </header>
       <nav className="sticky top-0 z-40 bg-white/95 dark:bg-zinc-950/95 backdrop-blur border-t-[3px] border-ink dark:border-zinc-100 border-b border-b-zinc-200 dark:border-b-zinc-800" aria-label="Categorias">
-        <div className="max-w-7xl mx-auto px-4 flex gap-5 overflow-x-auto whitespace-nowrap text-[15px] font-bold py-2.5">
+        <div className="max-w-7xl mx-auto px-4 flex gap-4 xl:gap-5 overflow-x-auto no-scrollbar whitespace-nowrap text-sm xl:text-[15px] font-bold py-2.5">
           {CATEGORIES.map((c, i) => (
             <a key={c} href={`#${encodeURIComponent(c)}`} className={`hover:text-brand transition-colors ${i === 0 ? "text-brand" : ""}`}>
               {c}

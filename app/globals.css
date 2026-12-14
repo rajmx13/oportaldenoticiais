@@ -16,3 +16,7 @@ body { @apply bg-white text-ink dark:bg-zinc-950 dark:text-zinc-100 font-sans an
 @keyframes ticker-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 .ticker-track { animation: ticker-scroll 50s linear infinite; will-change: transform; }
 .ticker:hover .ticker-track { animation-play-state: paused; }
+
+/* Faixas com rolagem horizontal (menu, cotações): rola sem mostrar a barra. */
+.no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }

@@ -68,7 +68,7 @@ export default function LeadStory({ items }: { items: NewsItem[] }) {
         <h2 className="font-serif font-black text-3xl sm:text-4xl leading-[1.08] tracking-tight mt-1.5">
           <a href={main.link} target="_blank" rel="noopener noreferrer" className="hover:underline decoration-2 underline-offset-4">{main.title}</a>
         </h2>
-        {main.summary ? <p className="mt-3 text-base text-zinc-600 dark:text-zinc-300 max-w-[62ch]">{main.summary}</p> : null}
+        {main.summary ? <p className="mt-3 text-base text-zinc-600 dark:text-zinc-300 max-w-[62ch] line-clamp-3">{main.summary}</p> : null}
         <p className="mt-3 text-[13px] text-zinc-500 dark:text-zinc-400">
           <strong className="text-zinc-800 dark:text-zinc-100">{main.source}</strong> · {timeAgo(main.publishedAt)}
         </p>
