@@ -2,32 +2,36 @@ import type { WeatherData } from "@/lib/weather";
 import { weatherLabel } from "@/lib/weather";
 import { TIMEZONE } from "@/lib/config";
 
+// Clima de Jacobina compacto: temperatura grande, condições e próximos
+// dias numa faixa só, sem caixa colorida.
 export default function WeatherCard({ weather }: { weather: WeatherData }) {
   const c = weather.current;
-  const fmtDay = (iso: string) => new Intl.DateTimeFormat("pt-BR", { weekday: "short", day: "2-digit", month: "short" }).format(new Date(iso + "T12:00:00"));
+  const fmtDay = (iso: string) => new Intl.DateTimeFormat("pt-BR", { weekday: "short" }).format(new Date(iso + "T12:00:00")).replace(".", "");
   return (
-    <section className="rounded-xl border dark:border-zinc-800 bg-gradient-to-br from-sky-500 to-blue-700 text-white p-4" aria-label="Previsão do tempo em Jacobina">
-      <h2 className="font-black text-lg">🌤️ Jacobina-BA — agora</h2>
+    <section aria-label="Previsão do tempo em Jacobina" className="border-t-[3px] border-sky-600 dark:border-sky-500 pt-4">
+      <h2 className="text-lg font-extrabold uppercase tracking-tight text-sky-700 dark:text-sky-400">Tempo em Jacobina-BA</h2>
       {c.temperature === null ? (
-        <p className="text-sm mt-2">Previsão indisponível no momento (Open-Meteo não respondeu).</p>
+        <p className="text-sm mt-2 text-zinc-500 dark:text-zinc-400">Previsão indisponível no momento (Open-Meteo não respondeu).</p>
       ) : (
-        <>
-          <div className="text-4xl font-black mt-2">{c.temperature.toFixed(0)}°C</div>
-          <p className="text-sm opacity-90">{weatherLabel(c.code)} · sensação {c.feelsLike?.toFixed(0) ?? "—"}°C</p>
-          <p className="text-sm mt-1">Umidade {c.humidity ?? "—"}% · Vento {c.windKmh ?? "—"} km/h</p>
-        </>
+        <div className="flex items-end gap-4 mt-2">
+          <p className="text-5xl font-extrabold tracking-tight tabular-nums leading-none">{c.temperature.toFixed(0)}°</p>
+          <p className="text-sm text-zinc-600 dark:text-zinc-300 pb-0.5">
+            {weatherLabel(c.code)} · sensação {c.feelsLike?.toFixed(0) ?? "—"}°
+            <br />
+            Umidade {c.humidity ?? "—"}% · Vento {c.windKmh ?? "—"} km/h
+          </p>
+        </div>
       )}
-      <div className="grid grid-cols-7 gap-1 mt-4 text-center text-xs">
+      <div className="flex gap-5 mt-4 overflow-x-auto pb-1">
         {weather.daily.map((d) => (
-          <div key={d.date} className="bg-white/15 rounded-lg p-1.5">
-            <div className="font-bold capitalize">{fmtDay(d.date)}</div>
-            <div>{weatherLabel(d.code)}</div>
-            <div>{d.max?.toFixed(0) ?? "—"}° / {d.min?.toFixed(0) ?? "—"}°</div>
-            {d.precipitationProb !== null ? <div>🌧 {d.precipitationProb}%</div> : null}
+          <div key={d.date} className="shrink-0 text-[13px] text-zinc-500 dark:text-zinc-400 tabular-nums">
+            <p className="font-bold capitalize text-zinc-800 dark:text-zinc-100 text-sm">{fmtDay(d.date)}</p>
+            <p>{d.max?.toFixed(0) ?? "—"}° / {d.min?.toFixed(0) ?? "—"}°</p>
+            <p>{weatherLabel(d.code)}{d.precipitationProb !== null ? ` · 🌧 ${d.precipitationProb}%` : ""}</p>
           </div>
         ))}
       </div>
-      <p className="text-[11px] opacity-70 mt-2">Fonte: Open-Meteo · {weather.fetchedAt ? new Date(weather.fetchedAt).toLocaleTimeString("pt-BR", { timeZone: TIMEZONE }) : ""}</p>
+      <p className="text-[13px] text-zinc-500 dark:text-zinc-400 mt-2">Fonte: Open-Meteo · {weather.fetchedAt ? new Date(weather.fetchedAt).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", timeZone: TIMEZONE }) : ""}</p>
     </section>
   );
 }

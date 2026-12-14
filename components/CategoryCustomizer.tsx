@@ -32,12 +32,12 @@ export default function CategoryCustomizer({ prefs, onChange }: { prefs: Prefs; 
     save({ ...prefs, order });
   };
   return (
-    <div className="bg-white dark:bg-zinc-900 border dark:border-zinc-800 rounded-xl p-3">
+    <div className="border-y border-zinc-200 dark:border-zinc-800 py-3">
       <div className="flex gap-2 items-center flex-wrap">
         <button onClick={() => setOpen(!open)} className="font-bold text-sm">⚙️ Personalizar página {open ? "▲" : "▼"}</button>
         <div className="ml-auto flex gap-2 text-sm">
-          <button onClick={() => save({ ...prefs, layout: "grid" })} className={`px-3 py-1 rounded-full border ${prefs.layout === "grid" ? "bg-red-600 text-white" : ""}`}>Grade</button>
-          <button onClick={() => save({ ...prefs, layout: "list" })} className={`px-3 py-1 rounded-full border ${prefs.layout === "list" ? "bg-red-600 text-white" : ""}`}>Lista</button>
+          <button onClick={() => save({ ...prefs, layout: "grid" })} className={`px-3 py-1 rounded-full border ${prefs.layout === "grid" ? "bg-brand text-white border-brand" : ""}`}>Grade</button>
+          <button onClick={() => save({ ...prefs, layout: "list" })} className={`px-3 py-1 rounded-full border ${prefs.layout === "list" ? "bg-brand text-white border-brand" : ""}`}>Lista</button>
         </div>
       </div>
       {open && (
@@ -52,7 +52,7 @@ export default function CategoryCustomizer({ prefs, onChange }: { prefs: Prefs; 
           ))}
         </div>
       )}
-      <p className="text-xs text-zinc-500 mt-2">Preferências salvas neste navegador (localStorage).</p>
+      <p className="text-[13px] text-zinc-500 dark:text-zinc-400 mt-2">Preferências salvas neste navegador (localStorage).</p>
     </div>
   );
 }

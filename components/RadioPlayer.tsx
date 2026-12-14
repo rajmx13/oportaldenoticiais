@@ -132,13 +132,12 @@ export default function RadioPlayer() {
   };
 
   return (
-    <section className="rounded-xl border dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4" aria-label="Rádios ao vivo de Jacobina">
-      <div className="flex items-center justify-between flex-wrap gap-2 mb-3">
-        <h2 className="text-xl font-black">📻 RÁDIOS AO VIVO — JACOBINA</h2>
-        <a href={MORE_RADIOS_URL} target="_blank" rel="noopener noreferrer" className="bg-red-600 text-white text-sm font-bold px-4 py-2 rounded-full hover:bg-red-700">OUVIR MAIS RÁDIOS ↗</a>
+    <section aria-label="Rádios ao vivo de Jacobina" className="border-t-[3px] border-brand pt-4">
+      <div className="flex items-baseline justify-between flex-wrap gap-2">
+        <h2 className="text-lg font-extrabold uppercase tracking-tight text-brand">Rádios ao vivo — Jacobina</h2>
+        <a href={MORE_RADIOS_URL} target="_blank" rel="noopener noreferrer" className="text-sm font-bold text-brand hover:underline">Ouvir mais rádios ↗</a>
       </div>
-      <p className="text-xs text-zinc-500 mb-4">Streams em verificação — estações sem URL confirmada aparecem como indisponíveis.</p>
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="divide-y divide-zinc-200 dark:divide-zinc-800 mt-1">
         {RADIO_STATIONS.map((r) => {
           const available = r.streamUrl.length > 0;
           const isCurrent = playingId === r.id;
@@ -146,30 +145,39 @@ export default function RadioPlayer() {
           const loading = isCurrent && state === "loading";
           const failed = errorId === r.id && state === "error";
           return (
-            <div key={r.id} className="border dark:border-zinc-800 rounded-xl p-3 text-center">
-              <div className="font-bold">{r.name}</div>
-              <div className="text-sm text-zinc-500">{r.frequency}</div>
-              <span className={`inline-block text-xs font-bold px-2 py-0.5 rounded-full mt-2 ${!available || failed ? "bg-zinc-200 dark:bg-zinc-800 text-zinc-500" : playing ? "bg-green-100 text-green-800" : "bg-green-100 text-green-800"}`}>
-                {!available ? "Indisponível" : failed ? "Não foi possível tocar" : playing ? "● AO VIVO — TOCANDO" : loading ? "Carregando…" : "● AO VIVO"}
-              </span>
+            <div key={r.id} className="flex items-center gap-4 py-3.5">
               <button
                 onClick={() => toggle(r.id, r.streamUrl, r.kind ?? "direct")}
                 disabled={!available || loading}
                 aria-live="polite"
-                className="mt-3 w-full rounded-full py-2 text-sm font-bold bg-red-600 text-white disabled:bg-zinc-300 disabled:text-zinc-500 disabled:cursor-not-allowed"
-              >{playing ? "⏸ PAUSE" : loading ? "⏳ CARREGANDO…" : failed ? "↻ TENTAR DE NOVO" : "▶ PLAY"}</button>
-              {failed ? (
-                <p className="text-xs text-red-600 mt-2">
-                  O stream não abriu neste navegador.{" "}
-                  {r.website ? (
-                    <a href={r.website} target="_blank" rel="noopener noreferrer" className="underline font-bold">
-                      Ouvir no site da rádio ↗
-                    </a>
-                  ) : (
-                    "Tente de novo."
-                  )}
-                </p>
-              ) : null}
+                aria-label={playing ? `Pausar ${r.name}` : `Ouvir ${r.name}`}
+                className={`w-12 h-12 shrink-0 rounded-full grid place-items-center text-base transition-colors ${
+                  playing
+                    ? "bg-brand text-white"
+                    : available
+                      ? "bg-ink dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-brand hover:text-white"
+                      : "bg-zinc-200 dark:bg-zinc-800 text-zinc-400 cursor-not-allowed"
+                }`}
+              >{playing ? "❚❚" : loading ? "…" : "▶"}</button>
+              <div className="min-w-0">
+                <p className="font-extrabold leading-tight">{r.name}</p>
+                <p className="text-sm text-zinc-500 dark:text-zinc-400">{r.frequency} · Jacobina</p>
+                {failed ? (
+                  <p className="text-[13px] text-red-600 dark:text-red-400 mt-0.5">
+                    O stream não abriu neste navegador.{" "}
+                    {r.website ? (
+                      <a href={r.website} target="_blank" rel="noopener noreferrer" className="underline font-bold">
+                        Ouvir no site da rádio ↗
+                      </a>
+                    ) : (
+                      "Toque para tentar de novo."
+                    )}
+                  </p>
+                ) : null}
+              </div>
+              <span className={`ml-auto shrink-0 text-[13px] font-extrabold tracking-wide ${playing ? "text-brand" : available && !failed ? "text-zinc-500 dark:text-zinc-400" : "text-zinc-400 dark:text-zinc-500"}`}>
+                {!available ? "SEM STREAM" : failed ? "ERRO" : playing ? "TOCANDO" : loading ? "CARREGANDO…" : "AO VIVO"}
+              </span>
             </div>
           );
         })}

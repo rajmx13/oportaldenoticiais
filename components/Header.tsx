@@ -2,21 +2,28 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { CATEGORIES } from "@/lib/config";
+import { CATEGORIES, SITE_TAGLINE, TIMEZONE } from "@/lib/config";
 import Clock from "./Clock";
 
+// Topo estilo jornal (masthead): data e relógio nas pontas, logotipo
+// grande centralizado, slogan em linha fina e menu de editorias em uma
+// linha só, com régua grossa separando do conteúdo. O menu fica fixo no
+// topo ao rolar; o masthead rola junto com a página.
 export default function Header({ onSearch }: { onSearch?: (q: string) => void }) {
   const [dark, setDark] = useState(false);
   const [query, setQuery] = useState("");
-  // Se o arquivo do logotipo ainda não estiver no servidor (ex.: imagens
-  // enviadas depois do código), mostra o nome em texto em vez de uma
-  // imagem quebrada.
+  const [today, setToday] = useState("");
+  // Se o arquivo do logotipo ainda não estiver no servidor, mostra o nome
+  // em texto em vez de uma imagem quebrada.
   const [logoOk, setLogoOk] = useState(true);
   useEffect(() => {
     const saved = localStorage.getItem("giro-theme");
     const isDark = saved ? saved === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
     setDark(isDark);
     document.documentElement.classList.toggle("dark", isDark);
+    setToday(
+      new Intl.DateTimeFormat("pt-BR", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: TIMEZONE }).format(new Date())
+    );
   }, []);
   const toggle = () => {
     const next = !dark;
@@ -24,60 +31,71 @@ export default function Header({ onSearch }: { onSearch?: (q: string) => void })
     document.documentElement.classList.toggle("dark", next);
     localStorage.setItem("giro-theme", next ? "dark" : "light");
   };
+  const [sloganMain, ...sloganRest] = SITE_TAGLINE.split("·").map((s) => s.trim());
   return (
-    <header className="sticky top-0 z-40 bg-white dark:bg-zinc-950 border-b dark:border-zinc-800 shadow-sm">
-      <div className="max-w-7xl mx-auto px-4 py-3 flex items-center gap-4 flex-wrap">
-        <Link href="/" className="flex flex-col items-start gap-1.5" aria-label="O Portal das Notícias — página inicial">
-          {/* O logotipo (JPG, fundo branco) já contém o nome e o slogan;
-              por isso vai dentro de um container branco arredondado, que
-              mantém o contraste também no modo escuro. Logotipo grande
-              (h-16 no celular, h-20 no desktop) e o slogan em texto real
-              logo abaixo, em destaque, para ser legível. */}
-          <span className="bg-white rounded-lg px-2 py-1 shadow-sm">
-            {logoOk ? (
-              <Image
-                src="/logo-o-portal-das-noticias.jpg"
-                alt="O Portal das Notícias — Notícia rápida de hora em hora"
-                width={945}
-                height={320}
-                className="h-16 sm:h-20 w-auto"
-                priority
-                onError={() => setLogoOk(false)}
+    <>
+      <header className="bg-white dark:bg-zinc-950">
+        <div className="max-w-7xl mx-auto px-4 pt-3">
+          <div className="flex items-center justify-between gap-3 text-[13px] text-zinc-500 dark:text-zinc-400 border-b dark:border-zinc-800 pb-2.5">
+            <span className="capitalize truncate">{today || " "}</span>
+            <span className="flex items-center gap-3 shrink-0">
+              <span className="hidden sm:inline">Jacobina-BA · <Clock /></span>
+              <span className="sm:hidden"><Clock /></span>
+              <button onClick={toggle} aria-label="Alternar modo claro/escuro" className="font-semibold text-zinc-700 dark:text-zinc-200 hover:text-brand transition-colors">
+                {dark ? "☀️ Claro" : "🌙 Escuro"}
+              </button>
+            </span>
+          </div>
+          <div className="text-center pt-5 pb-4">
+            <Link href="/" className="inline-block" aria-label="O Portal das Notícias — página inicial">
+              {/* O logotipo (JPG, fundo branco) vai num container branco
+                  arredondado, que mantém o contraste no modo escuro. */}
+              <span className="inline-block bg-white rounded-lg px-2 py-1">
+                {logoOk ? (
+                  <Image
+                    src="/logo-o-portal-das-noticias.jpg"
+                    alt="O Portal das Notícias — Notícia rápida de hora em hora"
+                    width={945}
+                    height={320}
+                    className="h-20 sm:h-24 w-auto mx-auto"
+                    priority
+                    onError={() => setLogoOk(false)}
+                  />
+                ) : (
+                  <span className="font-serif font-black text-3xl sm:text-4xl tracking-tight text-zinc-900">O PORTAL DAS NOTÍCIAS</span>
+                )}
+              </span>
+            </Link>
+            <p className="mt-2 text-sm sm:text-[15px] text-zinc-500 dark:text-zinc-400">
+              <strong className="text-brand">{sloganMain}</strong>
+              {sloganRest.length ? <> · {sloganRest.join(" · ")}</> : null}
+            </p>
+            <div className="mt-4 max-w-md mx-auto">
+              <input
+                value={query}
+                onChange={(e) => { setQuery(e.target.value); onSearch?.(e.target.value); window.dispatchEvent(new CustomEvent("giro-search", { detail: e.target.value })); }}
+                placeholder="Buscar notícias por palavra-chave…"
+                className="w-full rounded-full border dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 px-4 py-2 text-sm outline-none focus:ring-2 focus:ring-brand"
+                aria-label="Buscar notícias"
               />
-            ) : (
-              <span className="font-black text-2xl tracking-tight text-zinc-900">O PORTAL DAS NOTÍCIAS</span>
-            )}
-          </span>
-          <span className="font-bold text-sm sm:text-base text-red-700 dark:text-red-400 bg-red-50 dark:bg-red-950/70 border border-red-200 dark:border-red-900 rounded-md px-2 py-0.5">
-            Notícia rápida de hora em hora · Direto ao ponto, sem enrolação
-          </span>
-        </Link>
-        <div className="flex-1 min-w-[200px]">
-          <input
-            value={query}
-            onChange={(e) => { setQuery(e.target.value); onSearch?.(e.target.value); window.dispatchEvent(new CustomEvent("giro-search", { detail: e.target.value })); }}
-            placeholder="Buscar notícias por palavra-chave…"
-            className="w-full rounded-full border dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 px-4 py-2 text-sm outline-none focus:ring-2 focus:ring-red-600"
-            aria-label="Buscar notícias"
-          />
+            </div>
+          </div>
         </div>
-        <Clock />
-        <button onClick={toggle} aria-label="Alternar modo claro/escuro" className="rounded-full border dark:border-zinc-700 px-3 py-2 text-sm">
-          {dark ? "☀️ Claro" : "🌙 Escuro"}
-        </button>
-      </div>
-      <nav className="max-w-7xl mx-auto px-4 pb-2 flex gap-1 overflow-x-auto text-sm whitespace-nowrap" aria-label="Categorias">
-        {CATEGORIES.map((c) => (
-          <a key={c} href={`#${encodeURIComponent(c)}`} className="px-3 py-1.5 rounded-full hover:bg-red-50 dark:hover:bg-zinc-800 hover:text-red-700 font-medium">
-            {c}
-          </a>
-        ))}
-        {/* Link comum (não Next Link): o /admin é protegido por Basic Auth e
-            só uma navegação completa de documento faz o navegador mostrar a
-            janela de login; a navegação interna (RSC) recebe o 401 e falha
-            em silêncio, sem prompt. */}
-        <a href="/admin" className="px-3 py-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 font-medium">Admin</a>
+      </header>
+      <nav className="sticky top-0 z-40 bg-white/95 dark:bg-zinc-950/95 backdrop-blur border-t-[3px] border-ink dark:border-zinc-100 border-b border-b-zinc-200 dark:border-b-zinc-800" aria-label="Categorias">
+        <div className="max-w-7xl mx-auto px-4 flex gap-5 overflow-x-auto whitespace-nowrap text-[15px] font-bold py-2.5">
+          {CATEGORIES.map((c, i) => (
+            <a key={c} href={`#${encodeURIComponent(c)}`} className={`hover:text-brand transition-colors ${i === 0 ? "text-brand" : ""}`}>
+              {c}
+            </a>
+          ))}
+          {/* Link comum (não Next Link): o /admin é protegido por Basic Auth e
+              só uma navegação completa de documento faz o navegador mostrar a
+              janela de login; a navegação interna (RSC) recebe o 401 e falha
+              em silêncio, sem prompt. */}
+          <a href="/admin" className="ml-auto text-zinc-500 dark:text-zinc-400 hover:text-brand transition-colors">Admin</a>
+        </div>
       </nav>
-    </header>
+    </>
   );
 }

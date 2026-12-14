@@ -36,14 +36,14 @@ export default function HomeClient({ items, fetchedAt }: { items: NewsItem[]; fe
   }, []);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-10">
       <SearchBar categories={HOME_CATEGORIES as Category[]} onChange={setFilters} />
       <CategoryCustomizer prefs={prefs} onChange={setPrefs} />
       {searching ? (
         <section>
-          <h2 className="text-xl font-black mb-3">Resultados da busca ({filtered.length})</h2>
+          <h2 className="font-serif text-2xl font-black tracking-tight mb-5">Resultados da busca ({filtered.length})</h2>
           {filtered.length === 0 ? <p className="text-sm text-zinc-500">Nenhuma notícia encontrada para esses filtros.</p> : (
-            <div className={prefs.layout === "grid" ? "grid gap-4 sm:grid-cols-2 lg:grid-cols-3" : "flex flex-col gap-4"}>
+            <div className={prefs.layout === "grid" ? "grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3" : "flex flex-col gap-8 max-w-3xl"}>
               {filtered.map((n) => <NewsCard key={n.id} item={n} />)}
             </div>
           )}
