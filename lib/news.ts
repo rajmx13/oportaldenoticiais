@@ -79,6 +79,20 @@ function normalizeTitle(t: string): string {
 function stripHtml(s: string): string {
   return s.replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/\s+/g, " ").trim();
 }
+// Alguns feeds (ex.: Agência Brasil) trazem título/link como objeto
+// ({ _: "texto", $: { ... } }) em vez de string; sem esta conversão o
+// parser quebrava a fonte inteira com "Cannot convert object to
+// primitive value".
+function toText(v: unknown): string {
+  if (typeof v === "string") return v;
+  if (typeof v === "number") return String(v);
+  if (v && typeof v === "object") {
+    const o = v as Record<string, unknown>;
+    if (typeof o._ === "string") return o._;
+    if (typeof o.href === "string") return o.href;
+  }
+  return "";
+}
 function extractImage(item: Record<string, unknown>): string | undefined {
   const enc = item.enclosure as { url?: string } | undefined;
   if (enc?.url && /\.(jpe?g|png|webp)/i.test(enc.url)) return enc.url;
@@ -95,20 +109,26 @@ async function fetchSource(source: NewsSource): Promise<{ items: NewsItem[]; err
   try {
     const xml = await fetchFeedXml(source.url);
     const feed = await parser.parseString(xml);
-    const items: NewsItem[] = (feed.items ?? []).slice(0, 20).map((it, i) => {
-      const title = cleanText(stripHtml(it.title ?? "").trim());
-      const summary = cleanText(stripHtml(it.contentSnippet ?? it.content ?? "").slice(0, 280));
-      return {
-        id: `${source.id}-${i}-${Buffer.from(it.link ?? title).toString("base64").slice(0, 16)}`,
-        title,
-        summary,
-        source: source.name,
-        category: source.category,
-        publishedAt: it.isoDate ?? it.pubDate ?? new Date().toISOString(),
-        link: it.link ?? "",
-        image: extractImage(it as unknown as Record<string, unknown>),
-        isOpinion: OPINION_RE.test(`${it.categories?.join(" ") ?? ""} ${title}`),
-      };
+    const items: NewsItem[] = (feed.items ?? []).slice(0, 20).flatMap((it, i) => {
+      try {
+        const title = cleanText(stripHtml(toText(it.title)).trim());
+        const summary = cleanText(stripHtml(toText(it.contentSnippet) || toText(it.content)).slice(0, 280));
+        const link = toText(it.link);
+        const categories = Array.isArray(it.categories) ? it.categories.map(toText).join(" ") : "";
+        return [{
+          id: `${source.id}-${i}-${Buffer.from(link || title).toString("base64").slice(0, 16)}`,
+          title,
+          summary,
+          source: source.name,
+          category: source.category,
+          publishedAt: it.isoDate ?? it.pubDate ?? new Date().toISOString(),
+          link,
+          image: extractImage(it as unknown as Record<string, unknown>),
+          isOpinion: OPINION_RE.test(`${categories} ${title}`),
+        }];
+      } catch {
+        return []; // um item malformado não derruba a fonte inteira
+      }
     }).filter((n) => n.title && n.link);
     return { items };
   } catch (e) {
