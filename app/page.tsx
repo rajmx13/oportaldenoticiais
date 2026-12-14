@@ -5,6 +5,7 @@ import FinanceBar from "@/components/FinanceBar";
 import WeatherCard from "@/components/WeatherCard";
 import RadioPlayer from "@/components/RadioPlayer";
 import LeadStory from "@/components/LeadStory";
+import ViewCounter from "@/components/ViewCounter";
 import HomeClient from "./HomeClient";
 import { getFinance } from "@/lib/finance";
 import { getWeather } from "@/lib/weather";
@@ -32,6 +33,7 @@ export default async function Home() {
       <footer className="border-t border-zinc-200 dark:border-zinc-800 py-8 text-center text-sm text-zinc-500 dark:text-zinc-400">
         <p className="font-serif font-black text-lg text-zinc-800 dark:text-zinc-100">{SITE_NAME}</p>
         <p className="mt-1">{SITE_TAGLINE} · Jacobina-BA, Brasil</p>
+        <ViewCounter />
         <p className="mt-2 max-w-2xl mx-auto px-4">Notícias das fontes originais (G1, Agência Brasil, CNN Brasil, BBC, UOL, Folha, Estadão e outras). Clique em &ldquo;Ler na fonte&rdquo; para a matéria completa. Indicadores: AwesomeAPI, CoinGecko, Banco Central e Brapi/Yahoo. Tempo: Open-Meteo.</p>
       </footer>
     </div>
