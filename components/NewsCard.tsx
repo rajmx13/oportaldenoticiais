@@ -33,7 +33,7 @@ export default function NewsCard({ item, featured }: { item: NewsItem; featured?
         {" · "}
         <a href={item.link} target="_blank" rel="noopener noreferrer" className="font-semibold text-brand hover:underline">Ler na fonte ↗</a>
       </p>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@type": "NewsArticle", headline: item.title, datePublished: item.publishedAt, url: item.link, publisher: { "@type": "Organization", name: item.source } }) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@type": "NewsArticle", headline: item.title, datePublished: item.publishedAt, url: item.link, publisher: { "@type": "Organization", name: item.source } }).replace(/</g, "\\u003c") }} />
     </article>
   );
 }
