@@ -80,22 +80,22 @@ export const DEFAULT_SOURCES: NewsSource[] = [
   // quem falhar é corrigido ou retirado, nenhum endereço inventado fica.
   // Diário de Pernambuco, O Popular, Campo Grande News e Gazeta do Povo
   // responderam 403 (bloqueio de robô) ao servidor e foram retirados.
+  // O Liberal, O Tempo, Zero Hora/GZH e Correio do Povo não expõem feed
+  // público nos endereços usuais (404) e o feed do O Povo vem com XML
+  // defeituoso; retirados em 2026-12-16 após três tentativas. Ficaram:
+  // Brasil 247, A Crítica, Jornal da Paraíba, Tribuna do Norte, Correio
+  // Braziliense, Estado de Minas, A Gazeta e NSC Total.
   // Norte
   { id: "a-critica", name: "A Crítica (Manaus)", url: "https://www.acritica.com/rss", category: "Brasil", active: true, type: "rss" },
-  { id: "o-liberal", name: "O Liberal (Belém)", url: "https://www.oliberal.com.br/feed", category: "Brasil", active: true, type: "rss" },
   // Nordeste
-  { id: "o-povo", name: "O Povo (Fortaleza)", url: "https://www.opovo.com.br/rss", category: "Brasil", active: true, type: "rss" },
   { id: "jornal-paraiba", name: "Jornal da Paraíba", url: "https://jornaldaparaiba.com.br/rss", category: "Brasil", active: true, type: "rss" },
   { id: "tribuna-do-norte", name: "Tribuna do Norte (Natal)", url: "https://tribunadonorte.com.br/rss", category: "Brasil", active: true, type: "rss" },
   // Centro-Oeste
   { id: "correio-braziliense", name: "Correio Braziliense", url: "https://www.correiobraziliense.com.br/feed", category: "Brasil", active: true, type: "rss" },
   // Sudeste
-  { id: "o-tempo", name: "O Tempo (Belo Horizonte)", url: "https://www.otempo.com.br/rss/noticias", category: "Brasil", active: true, type: "rss" },
   { id: "estado-de-minas", name: "Estado de Minas", url: "https://www.em.com.br/feed", category: "Brasil", active: true, type: "rss" },
   { id: "a-gazeta-es", name: "A Gazeta (Vitória)", url: "https://www.agazeta.com.br/rss", category: "Brasil", active: true, type: "rss" },
   // Sul
-  { id: "gzh", name: "Zero Hora/GZH (Porto Alegre)", url: "https://gauchazh.clicrbs.com.br/rss", category: "Brasil", active: true, type: "rss" },
-  { id: "correio-do-povo", name: "Correio do Povo (Porto Alegre)", url: "https://www.correiodopovo.com.br/rss/noticias", category: "Brasil", active: true, type: "rss" },
   { id: "nsc-total", name: "NSC Total (Florianópolis)", url: "https://www.nsctotal.com.br/rss", category: "Brasil", active: true, type: "rss" },
 ];
 
