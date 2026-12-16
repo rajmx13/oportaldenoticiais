@@ -109,7 +109,11 @@ const OPINION_RE = /(opini[aã]o|artigo|coluna|editorial|an[aá]lise)/i;
 
 async function fetchSource(source: NewsSource): Promise<{ items: NewsItem[]; error?: string }> {
   try {
-    const xml = await fetchFeedXml(source.url);
+    const rawXml = await fetchFeedXml(source.url);
+    // Alguns feeds (ex.: O Povo) trazem "&" solto no texto, o que é XML
+    // inválido e derrubava a fonte inteira. Escapa só o "&" que não faz
+    // parte de uma entidade (&amp;, &#39; etc.).
+    const xml = rawXml.replace(/&(?!(amp|lt|gt|quot|apos|#\d+|#x[0-9a-fA-F]+);)/g, "&amp;");
     const feed = await parser.parseString(xml);
     const items: NewsItem[] = (feed.items ?? []).slice(0, 20).flatMap((it, i) => {
       try {
