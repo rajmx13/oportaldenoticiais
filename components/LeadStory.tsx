@@ -17,10 +17,16 @@ function timeAgo(iso: string): string {
 function pickLead(items: NewsItem[]): { main: NewsItem | null; side: NewsItem[] } {
   const recent = [...items].sort((a, b) => +new Date(b.publishedAt) - +new Date(a.publishedAt));
   const withImage = recent.filter((n) => n.image);
-  const last48h = Date.now() - 48 * 3600 * 1000;
+  // Manchete sempre fresca: Jacobina e Bahia só lideram com notícia das
+  // últimas 24 horas. Sem notícia local de hoje, lidera a mais recente
+  // com foto de qualquer editoria — nunca notícia de dias atrás no topo
+  // (foi o que aconteceu em 2026-12-16, quando a fonte local ficou sem
+  // publicar desde 14/12 e a manchete envelheceu).
+  const last24h = Date.now() - 24 * 3600 * 1000;
   const main =
-    withImage.find((n) => n.category === "Jacobina" && +new Date(n.publishedAt) > last48h) ??
-    withImage.find((n) => n.category === "Bahia" && +new Date(n.publishedAt) > last48h) ??
+    withImage.find((n) => n.category === "Jacobina" && +new Date(n.publishedAt) > last24h) ??
+    withImage.find((n) => n.category === "Bahia" && +new Date(n.publishedAt) > last24h) ??
+    withImage.find((n) => +new Date(n.publishedAt) > last24h) ??
     withImage[0] ??
     recent[0] ??
     null;

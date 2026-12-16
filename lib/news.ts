@@ -1,6 +1,8 @@
 // Coleta de notícias no servidor: RSS + Google News RSS, sem inventar notícias.
 // Parser: rss-parser (lib leve). Cache em memória com TTL de 60 min.
 // Nenhuma API com chave é chamada pelo navegador: tudo passa por /api/news.
+import fs from "fs";
+import path from "path";
 import Parser from "rss-parser";
 import { CACHE_TTL_MS, type Category } from "./config";
 import { DEFAULT_SOURCES, type NewsSource } from "./sources";
@@ -200,6 +202,39 @@ export function filterEnglishOut(items: NewsItem[]): NewsItem[] {
 // apresentado como novo sem ser.
 const lastGood = new Map<string, NewsItem[]>();
 
+// A reserva também fica salva no volume da Railway (/data, o mesmo do
+// contador de visitas), para não se perder quando o site republica ou
+// reinicia — sem isso, uma republicação durante um limite do Google
+// deixava a seção sem reserva nenhuma. Sem volume (desenvolvimento
+// local), usa pasta local.
+const RESERVE_DIR = process.env.DATA_DIR || (fs.existsSync("/data") ? "/data" : path.join(process.cwd(), ".data"));
+const RESERVE_FILE = path.join(RESERVE_DIR, "last-good.json");
+let reserveLoaded = false;
+
+function loadReserve(): void {
+  if (reserveLoaded) return;
+  reserveLoaded = true;
+  try {
+    const parsed = JSON.parse(fs.readFileSync(RESERVE_FILE, "utf-8")) as Record<string, NewsItem[]>;
+    for (const [id, items] of Object.entries(parsed)) {
+      if (Array.isArray(items) && items.length > 0 && !lastGood.has(id)) lastGood.set(id, items);
+    }
+  } catch {
+    /* primeira vez ou arquivo ausente: reserva começa vazia */
+  }
+}
+
+function saveReserve(): void {
+  try {
+    fs.mkdirSync(RESERVE_DIR, { recursive: true });
+    const tmp = `${RESERVE_FILE}.tmp`;
+    fs.writeFileSync(tmp, JSON.stringify(Object.fromEntries(lastGood)));
+    fs.renameSync(tmp, RESERVE_FILE);
+  } catch {
+    /* disco indisponível: a reserva continua em memória nesta instância */
+  }
+}
+
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 // As consultas ao Google News são espaçadas (uma começa a cada 600 ms)
@@ -207,6 +242,7 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 // várias seções de uma vez quando todas consultavam ao mesmo tempo. As
 // demais fontes continuam em paralelo.
 async function fetchAllSources(active: NewsSource[]): Promise<Array<{ items: NewsItem[]; error?: string }>> {
+  loadReserve();
   let googleSlot = 0;
   return Promise.all(
     active.map(async (source) => {
@@ -217,6 +253,7 @@ async function fetchAllSources(active: NewsSource[]): Promise<Array<{ items: New
       const result = await fetchSource(source);
       if (result.items.length > 0) {
         lastGood.set(source.id, result.items);
+        saveReserve();
         return result;
       }
       const reserve = lastGood.get(source.id);
