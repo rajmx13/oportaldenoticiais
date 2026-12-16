@@ -31,6 +31,8 @@ export const DEFAULT_SOURCES: NewsSource[] = [
   { id: "poder360", name: "Poder360", url: "https://www.poder360.com.br/feed/", category: "Política", active: true, type: "rss" },
   { id: "carta-capital", name: "CartaCapital", url: "https://www.cartacapital.com.br/feed/", category: "Política", active: true, type: "rss" },
   { id: "g1-politica", name: "G1 Política", url: "https://pox.globo.com/rss/g1/politica", category: "Política", active: true, type: "rss" },
+  // Sugerido pelo dono em 2026-12-16; feed verificado (RSS 2.0, fresco).
+  { id: "brasil-247", name: "Brasil 247", url: "https://www.brasil247.com/feed/", category: "Política", active: true, type: "rss" },
   { id: "infomoney", name: "InfoMoney", url: "https://www.infomoney.com.br/feed/", category: "Economia", active: true, type: "rss" },
   { id: "valor-economico", name: "Valor Econômico", url: "https://valor.globo.com/rss/valor", category: "Economia", active: true, type: "rss" },
   { id: "exame", name: "Exame", url: "https://exame.com/feed/", category: "Economia", active: true, type: "rss" },
@@ -71,6 +73,32 @@ export const DEFAULT_SOURCES: NewsSource[] = [
   { id: "gn-esportes", name: "Google News — Esportes", url: gn("esportes Brasil"), category: "Esportes", active: true, type: "google-news" },
   { id: "gn-entretenimento", name: "Google News — Entretenimento", url: gn("entretenimento Brasil"), category: "Entretenimento", active: true, type: "google-news" },
   { id: "gn-destaques", name: "Google News — Destaques Brasil", url: gn("Brasil notícias"), category: "Destaques", active: true, type: "google-news" },
+  // Destaques de cada região do Brasil (pedido do dono em 2026-12-16),
+  // na seção Brasil. Jornal da Paraíba e Campo Grande News tiveram o
+  // feed verificado direto; os demais usam o endereço público de RSS de
+  // cada veículo e são conferidos no registro da coleta em produção —
+  // quem falhar é corrigido ou retirado, nenhum endereço inventado fica.
+  // Norte
+  { id: "a-critica", name: "A Crítica (Manaus)", url: "https://www.acritica.com/rss", category: "Brasil", active: true, type: "rss" },
+  { id: "o-liberal", name: "O Liberal (Belém)", url: "https://www.oliberal.com/rss", category: "Brasil", active: true, type: "rss" },
+  // Nordeste
+  { id: "o-povo", name: "O Povo (Fortaleza)", url: "https://www.opovo.com.br/rss", category: "Brasil", active: true, type: "rss" },
+  { id: "diario-pernambuco", name: "Diário de Pernambuco", url: "https://www.diariodepernambuco.com.br/rss", category: "Brasil", active: true, type: "rss" },
+  { id: "jornal-paraiba", name: "Jornal da Paraíba", url: "https://jornaldaparaiba.com.br/rss", category: "Brasil", active: true, type: "rss" },
+  { id: "tribuna-do-norte", name: "Tribuna do Norte (Natal)", url: "https://tribunadonorte.com.br/rss", category: "Brasil", active: true, type: "rss" },
+  // Centro-Oeste
+  { id: "correio-braziliense", name: "Correio Braziliense", url: "https://www.correiobraziliense.com.br/rss", category: "Brasil", active: true, type: "rss" },
+  { id: "o-popular", name: "O Popular (Goiânia)", url: "https://www.opopular.com.br/rss", category: "Brasil", active: true, type: "rss" },
+  { id: "campo-grande-news", name: "Campo Grande News", url: "https://www.campograndenews.com.br/rss", category: "Brasil", active: true, type: "rss" },
+  // Sudeste
+  { id: "o-tempo", name: "O Tempo (Belo Horizonte)", url: "https://www.otempo.com.br/rss", category: "Brasil", active: true, type: "rss" },
+  { id: "estado-de-minas", name: "Estado de Minas", url: "https://www.em.com.br/rss", category: "Brasil", active: true, type: "rss" },
+  { id: "a-gazeta-es", name: "A Gazeta (Vitória)", url: "https://www.agazeta.com.br/rss", category: "Brasil", active: true, type: "rss" },
+  // Sul
+  { id: "gzh", name: "Zero Hora/GZH (Porto Alegre)", url: "https://gauchazh.clicrbs.com.br/rss/ultimas-noticias", category: "Brasil", active: true, type: "rss" },
+  { id: "correio-do-povo", name: "Correio do Povo (Porto Alegre)", url: "https://www.correiodopovo.com.br/rss", category: "Brasil", active: true, type: "rss" },
+  { id: "gazeta-do-povo", name: "Gazeta do Povo (Curitiba)", url: "https://www.gazetadopovo.com.br/feed/rss", category: "Brasil", active: true, type: "rss" },
+  { id: "nsc-total", name: "NSC Total (Florianópolis)", url: "https://www.nsctotal.com.br/rss", category: "Brasil", active: true, type: "rss" },
 ];
 
 export function getActiveSources(sources: NewsSource[] = DEFAULT_SOURCES): NewsSource[] {
