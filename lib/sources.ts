@@ -82,7 +82,7 @@ export const DEFAULT_SOURCES: NewsSource[] = [
   // responderam 403 (bloqueio de robô) ao servidor e foram retirados.
   // Norte
   { id: "a-critica", name: "A Crítica (Manaus)", url: "https://www.acritica.com/rss", category: "Brasil", active: true, type: "rss" },
-  { id: "o-liberal", name: "O Liberal (Belém)", url: "https://www.oliberal.com/feed", category: "Brasil", active: true, type: "rss" },
+  { id: "o-liberal", name: "O Liberal (Belém)", url: "https://www.oliberal.com.br/feed", category: "Brasil", active: true, type: "rss" },
   // Nordeste
   { id: "o-povo", name: "O Povo (Fortaleza)", url: "https://www.opovo.com.br/rss", category: "Brasil", active: true, type: "rss" },
   { id: "jornal-paraiba", name: "Jornal da Paraíba", url: "https://jornaldaparaiba.com.br/rss", category: "Brasil", active: true, type: "rss" },
@@ -90,12 +90,12 @@ export const DEFAULT_SOURCES: NewsSource[] = [
   // Centro-Oeste
   { id: "correio-braziliense", name: "Correio Braziliense", url: "https://www.correiobraziliense.com.br/feed", category: "Brasil", active: true, type: "rss" },
   // Sudeste
-  { id: "o-tempo", name: "O Tempo (Belo Horizonte)", url: "https://www.otempo.com.br/feed", category: "Brasil", active: true, type: "rss" },
+  { id: "o-tempo", name: "O Tempo (Belo Horizonte)", url: "https://www.otempo.com.br/rss/noticias", category: "Brasil", active: true, type: "rss" },
   { id: "estado-de-minas", name: "Estado de Minas", url: "https://www.em.com.br/feed", category: "Brasil", active: true, type: "rss" },
   { id: "a-gazeta-es", name: "A Gazeta (Vitória)", url: "https://www.agazeta.com.br/rss", category: "Brasil", active: true, type: "rss" },
   // Sul
-  { id: "gzh", name: "Zero Hora/GZH (Porto Alegre)", url: "https://gauchazh.clicrbs.com.br/ultimas-noticias/rss", category: "Brasil", active: true, type: "rss" },
-  { id: "correio-do-povo", name: "Correio do Povo (Porto Alegre)", url: "https://www.correiodopovo.com.br/feed", category: "Brasil", active: true, type: "rss" },
+  { id: "gzh", name: "Zero Hora/GZH (Porto Alegre)", url: "https://gauchazh.clicrbs.com.br/rss", category: "Brasil", active: true, type: "rss" },
+  { id: "correio-do-povo", name: "Correio do Povo (Porto Alegre)", url: "https://www.correiodopovo.com.br/rss/noticias", category: "Brasil", active: true, type: "rss" },
   { id: "nsc-total", name: "NSC Total (Florianópolis)", url: "https://www.nsctotal.com.br/rss", category: "Brasil", active: true, type: "rss" },
 ];
 
