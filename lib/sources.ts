@@ -46,7 +46,7 @@ export const DEFAULT_SOURCES: NewsSource[] = [
   { id: "gn-politica", name: "Google News — Política", url: gn("política Brasil"), category: "Política", active: true, type: "google-news" },
   { id: "gn-economia", name: "Google News — Economia", url: gn("economia Brasil"), category: "Economia", active: true, type: "google-news" },
   { id: "gn-mundo", name: "Google News — Mundo", url: gn("mundo"), category: "Mundo", active: true, type: "google-news" },
-  { id: "gn-guerras", name: "Google News — Guerras e conflitos", url: gn("guerra conflito Ucrânia Gaza"), category: "Guerras e conflitos", active: true, type: "google-news" },
+  { id: "gn-guerras", name: "Google News — Guerras e conflitos", url: gn("guerra conflito Ucrânia Gaza when:3d"), category: "Guerras e conflitos", active: true, type: "google-news" },
   // Mundo e Guerras e conflitos SÓ com fontes em português: os feeds
   // diretos em inglês (BBC World, Reuters, AP, Al Jazeera, Guardian,
   // France 24 EN) foram removidos porque publicavam títulos em inglês.
@@ -55,7 +55,7 @@ export const DEFAULT_SOURCES: NewsSource[] = [
   // item em inglês que ainda escapar é filtrado em lib/news.ts.
   { id: "bbc-brasil-mundo", name: "BBC News Brasil", url: "https://www.bbc.com/portuguese/index.xml", category: "Mundo", active: true, type: "rss" },
   { id: "gn-internacional", name: "Google News — Internacional", url: gn("notícias internacionais"), category: "Mundo", active: true, type: "google-news" },
-  { id: "gn-guerras-2", name: "Google News — Guerras e conflitos II", url: gn("Gaza Ucrânia Israel guerra"), category: "Guerras e conflitos", active: true, type: "google-news" },
+  { id: "gn-guerras-2", name: "Google News — Guerras e conflitos II", url: gn("Gaza Ucrânia Israel guerra when:3d"), category: "Guerras e conflitos", active: true, type: "google-news" },
   { id: "dw", name: "Deutsche Welle", url: "https://rss.dw.com/rdf/rss-br-all", category: "Mundo", active: true, type: "rss" },
   { id: "g1-mundo", name: "G1 Mundo", url: "https://g1.globo.com/dynamo/mundo/rss2.xml", category: "Mundo", active: true, type: "rss" },
   { id: "g1-natureza", name: "G1 Natureza", url: "https://pox.globo.com/rss/g1/natureza", category: "Clima e meio ambiente", active: true, type: "rss" },

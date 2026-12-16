@@ -192,15 +192,65 @@ export function filterEnglishOut(items: NewsItem[]): NewsItem[] {
   );
 }
 
+// Reserva da última coleta boa de cada fonte. Se uma fonte falhar numa
+// coleta (ex.: o Google News limitou as consultas com erro 429 e a seção
+// Guerras e conflitos, que só tem fontes do Google, amanheceu vazia em
+// 2026-12-15), as notícias da última coleta boa dela continuam no ar com
+// o horário original — seção nunca vazia por falha de fonte, e nada
+// apresentado como novo sem ser.
+const lastGood = new Map<string, NewsItem[]>();
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+// As consultas ao Google News são espaçadas (uma começa a cada 600 ms)
+// para não disparar o limite de consultas do Google (429), que derrubava
+// várias seções de uma vez quando todas consultavam ao mesmo tempo. As
+// demais fontes continuam em paralelo.
+async function fetchAllSources(active: NewsSource[]): Promise<Array<{ items: NewsItem[]; error?: string }>> {
+  let googleSlot = 0;
+  return Promise.all(
+    active.map(async (source) => {
+      if (source.type === "google-news") {
+        const wait = googleSlot++ * 600;
+        if (wait > 0) await sleep(wait);
+      }
+      const result = await fetchSource(source);
+      if (result.items.length > 0) {
+        lastGood.set(source.id, result.items);
+        return result;
+      }
+      const reserve = lastGood.get(source.id);
+      if (reserve && reserve.length > 0) {
+        return {
+          items: reserve,
+          error: `${result.error ?? `${source.name}: sem itens`} (mantidas ${reserve.length} notícias da última coleta boa)`,
+        };
+      }
+      return result;
+    }),
+  );
+}
+
+// Guerras e conflitos: notícia antiga não fica no topo. Itens com mais de
+// 7 dias são descartados; se isso esvaziar a seção, ficam as 10 mais
+// recentes com a data verdadeira, em vez de seção vazia.
+export function filterStaleGuerras(items: NewsItem[]): NewsItem[] {
+  const cutoff = Date.now() - 7 * 24 * 60 * 60 * 1000;
+  const guerras = items.filter((i) => i.category === "Guerras e conflitos");
+  const fresh = guerras.filter((i) => +new Date(i.publishedAt) >= cutoff);
+  const keep = new Set((fresh.length > 0 ? fresh : guerras.slice(0, 10)).map((i) => i.id));
+  return items.filter((i) => i.category !== "Guerras e conflitos" || keep.has(i.id));
+}
+
 export async function collectNews(sources: NewsSource[] = DEFAULT_SOURCES): Promise<CacheEntry> {
   if (cache && Date.now() - +new Date(cache.fetchedAt) < CACHE_TTL_MS) return cache;
   if (inFlight) return inFlight;
   inFlight = (async () => {
     const active = sources.filter((s) => s.active);
-    const results = await Promise.all(active.map(fetchSource));
+    const results = await fetchAllSources(active);
     const all = results.flatMap((r) => r.items);
     const errors = results.flatMap((r) => (r.error ? [r.error] : []));
-    const deduped = filterEnglishOut(prioritizeLast24h(dedupeAndGroup(all)));
+    const deduped = filterStaleGuerras(filterEnglishOut(prioritizeLast24h(dedupeAndGroup(all))));
     const logs: CollectionLog[] = active.map((s, i) => ({
       at: new Date().toISOString(),
       category: s.category,
