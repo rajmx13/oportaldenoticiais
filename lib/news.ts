@@ -190,6 +190,19 @@ function looksEnglish(text: string): boolean {
   return en >= 2 && en > pt;
 }
 
+// Tarô, horóscopo e afins não são notícia: a CartaCapital publica os
+// dois todo dia classificados como Política e eles ocupavam a vitrine
+// dos Destaques (visto ao vivo em 2026-12-17). Saem de Política e,
+// com isso, dos Destaques.
+const ASTROLOGY_RE = /\b(tarot|tarô|horóscopo|horoscopo|astrologia|mapa astral)\b/i;
+export function filterAstrologyOut(items: NewsItem[]): NewsItem[] {
+  return items.filter(
+    (i) =>
+      (i.category !== "Política" && i.category !== "Destaques") ||
+      !ASTROLOGY_RE.test(i.title),
+  );
+}
+
 export function filterEnglishOut(items: NewsItem[]): NewsItem[] {
   return items.filter(
     (i) =>
@@ -272,15 +285,21 @@ async function fetchAllSources(active: NewsSource[]): Promise<Array<{ items: New
   );
 }
 
-// Guerras e conflitos: notícia antiga não fica no topo. Itens com mais de
-// 7 dias são descartados; se isso esvaziar a seção, ficam as 10 mais
-// recentes com a data verdadeira, em vez de seção vazia.
-export function filterStaleGuerras(items: NewsItem[]): NewsItem[] {
+// Guerras e conflitos e Clima e meio ambiente: notícia antiga não fica
+// no topo. Itens com mais de 7 dias são descartados; se isso esvaziar a
+// seção, ficam as 10 mais recentes com a data verdadeira, em vez de
+// seção vazia. (Clima entrou na regra em 2026-12-17, quando o topo da
+// seção tinha notícias de quase uma semana atrás.)
+export function filterStaleSections(items: NewsItem[]): NewsItem[] {
   const cutoff = Date.now() - 7 * 24 * 60 * 60 * 1000;
-  const guerras = items.filter((i) => i.category === "Guerras e conflitos");
-  const fresh = guerras.filter((i) => +new Date(i.publishedAt) >= cutoff);
-  const keep = new Set((fresh.length > 0 ? fresh : guerras.slice(0, 10)).map((i) => i.id));
-  return items.filter((i) => i.category !== "Guerras e conflitos" || keep.has(i.id));
+  let result = items;
+  for (const category of ["Guerras e conflitos", "Clima e meio ambiente"] as const) {
+    const section = result.filter((i) => i.category === category);
+    const fresh = section.filter((i) => +new Date(i.publishedAt) >= cutoff);
+    const keep = new Set((fresh.length > 0 ? fresh : section.slice(0, 10)).map((i) => i.id));
+    result = result.filter((i) => i.category !== category || keep.has(i.id));
+  }
+  return result;
 }
 
 export async function collectNews(sources: NewsSource[] = DEFAULT_SOURCES): Promise<CacheEntry> {
@@ -291,7 +310,7 @@ export async function collectNews(sources: NewsSource[] = DEFAULT_SOURCES): Prom
     const results = await fetchAllSources(active);
     const all = results.flatMap((r) => r.items);
     const errors = results.flatMap((r) => (r.error ? [r.error] : []));
-    const deduped = filterStaleGuerras(filterEnglishOut(prioritizeLast24h(dedupeAndGroup(all))));
+    const deduped = filterStaleSections(filterAstrologyOut(filterEnglishOut(prioritizeLast24h(dedupeAndGroup(all)))));
     const logs: CollectionLog[] = active.map((s, i) => ({
       at: new Date().toISOString(),
       category: s.category,

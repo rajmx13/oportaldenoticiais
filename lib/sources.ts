@@ -67,7 +67,7 @@ export const DEFAULT_SOURCES: NewsSource[] = [
   { id: "g1-ciencia-saude", name: "G1 Ciência e Saúde", url: "https://pox.globo.com/rss/g1/ciencia-e-saude", category: "Saúde", active: true, type: "rss" },
   { id: "ge", name: "GE", url: "https://ge.globo.com/rss/ge/", category: "Esportes", active: true, type: "rss" },
   { id: "g1-pop-arte", name: "G1 Pop & Arte", url: "https://pox.globo.com/rss/g1/pop-arte", category: "Entretenimento", active: true, type: "rss" },
-  { id: "gn-clima", name: "Google News — Clima e meio ambiente", url: gn("clima meio ambiente Brasil"), category: "Clima e meio ambiente", active: true, type: "google-news" },
+  { id: "gn-clima", name: "Google News — Clima e meio ambiente", url: gn("clima meio ambiente Brasil when:3d"), category: "Clima e meio ambiente", active: true, type: "google-news" },
   { id: "gn-tecnologia", name: "Google News — Tecnologia", url: gn("tecnologia"), category: "Tecnologia", active: true, type: "google-news" },
   { id: "gn-saude", name: "Google News — Saúde", url: gn("saúde Brasil"), category: "Saúde", active: true, type: "google-news" },
   { id: "gn-esportes", name: "Google News — Esportes", url: gn("esportes Brasil"), category: "Esportes", active: true, type: "google-news" },
