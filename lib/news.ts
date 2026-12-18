@@ -192,15 +192,12 @@ function looksEnglish(text: string): boolean {
 
 // Tarô, horóscopo e afins não são notícia: a CartaCapital publica os
 // dois todo dia classificados como Política e eles ocupavam a vitrine
-// dos Destaques (visto ao vivo em 2026-12-17). Saem de Política e,
-// com isso, dos Destaques.
+// dos Destaques (visto ao vivo em 2026-12-17). No dia seguinte o
+// horóscopo voltou por Brasil e Bahia (Estadão, Tribuna do Norte,
+// Correio 24h), então o filtro vale para todas as seções.
 const ASTROLOGY_RE = /\b(tarot|tarô|horóscopo|horoscopo|astrologia|mapa astral)\b/i;
 export function filterAstrologyOut(items: NewsItem[]): NewsItem[] {
-  return items.filter(
-    (i) =>
-      (i.category !== "Política" && i.category !== "Destaques") ||
-      !ASTROLOGY_RE.test(i.title),
-  );
+  return items.filter((i) => !ASTROLOGY_RE.test(i.title));
 }
 
 export function filterEnglishOut(items: NewsItem[]): NewsItem[] {
