@@ -136,6 +136,24 @@ async function fetchSource(source: NewsSource): Promise<{ items: NewsItem[]; err
         return []; // um item malformado não derruba a fonte inteira
       }
     }).filter((n) => n.title && n.link);
+    // Feed com data quebrada: em 2026-12-19 todos os itens do Correio
+    // 24h vieram com o mesmo publishedAt de 2023-04-11, embora os
+    // títulos fossem do dia — a notícia de hoje da Bahia afundava para
+    // o fim da seção com data de 2023. Quando TODOS os itens de uma
+    // fonte têm exatamente o mesmo horário e ele é antigo (mais de 7
+    // dias), a data do feed não é confiável: usa o horário da coleta,
+    // recuando 1 minuto por item para preservar a ordem do feed. Item
+    // velho de verdade, com data própria, continua com a data dele.
+    if (
+      items.length > 1 &&
+      items.every((n) => n.publishedAt === items[0].publishedAt) &&
+      Date.now() - +new Date(items[0].publishedAt) > 7 * 24 * 60 * 60 * 1000
+    ) {
+      const collectedAt = Date.now();
+      items.forEach((n, i) => {
+        n.publishedAt = new Date(collectedAt - i * 60 * 1000).toISOString();
+      });
+    }
     return { items };
   } catch (e) {
     return { items: [], error: `${source.name}: ${e instanceof Error ? e.message : "falha na coleta"}` };
@@ -194,8 +212,11 @@ function looksEnglish(text: string): boolean {
 // dois todo dia classificados como Política e eles ocupavam a vitrine
 // dos Destaques (visto ao vivo em 2026-12-17). No dia seguinte o
 // horóscopo voltou por Brasil e Bahia (Estadão, Tribuna do Norte,
-// Correio 24h), então o filtro vale para todas as seções.
-const ASTROLOGY_RE = /\b(tarot|tarô|horóscopo|horoscopo|astrologia|mapa astral)\b/i;
+// Correio 24h), então o filtro vale para todas as seções. Em
+// 2026-12-19 o Correio 24h voltou sem a palavra "horóscopo" no título
+// ("...movimentam a vida dos signos", "Frase do dia...", "tire sua
+// sorte do dia"), então esses formatos diários também saem.
+const ASTROLOGY_RE = /\b(tarot|tarô|horóscopo|horoscopo|astrologia|mapa astral|signos|frase do dia|sorte do dia|número da sorte|mensagem do dia)\b/i;
 export function filterAstrologyOut(items: NewsItem[]): NewsItem[] {
   return items.filter((i) => !ASTROLOGY_RE.test(i.title));
 }
