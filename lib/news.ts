@@ -154,7 +154,19 @@ async function fetchSource(source: NewsSource): Promise<{ items: NewsItem[]; err
         n.publishedAt = new Date(collectedAt - i * 60 * 1000).toISOString();
       });
     }
-    return { items };
+    // Feed congelado: em 2026-12-20 o G1 Ciência e Saúde servia só
+    // itens de jun-jul/2023 (metade da seção Saúde) e o Correio
+    // Braziliense só itens de fev/2024 — feeds parados, não data
+    // quebrada. Nas seções nacionais, item com mais de 30 dias sai:
+    // notícia velha não é notícia. Jacobina e Polícia ficam fora da
+    // regra, porque a cobertura local é escassa e o acervo recente
+    // dela ainda tem valor para o leitor da cidade.
+    const cutoff = Date.now() - 30 * 24 * 60 * 60 * 1000;
+    const fresh =
+      source.category === "Jacobina" || source.category === "Polícia"
+        ? items
+        : items.filter((n) => +new Date(n.publishedAt) >= cutoff);
+    return { items: fresh };
   } catch (e) {
     return { items: [], error: `${source.name}: ${e instanceof Error ? e.message : "falha na coleta"}` };
   }
@@ -291,8 +303,16 @@ async function fetchAllSources(active: NewsSource[]): Promise<Array<{ items: New
         saveReserve();
         return result;
       }
-      const reserve = lastGood.get(source.id);
-      if (reserve && reserve.length > 0) {
+      // A reserva também respeita a validade de 30 dias nas seções
+      // nacionais: sem isso, um feed congelado que passou a voltar
+      // vazio ressuscitaria os itens velhos guardados da coleta boa.
+      const reserveCutoff = Date.now() - 30 * 24 * 60 * 60 * 1000;
+      const reserveAll = lastGood.get(source.id) ?? [];
+      const reserve =
+        source.category === "Jacobina" || source.category === "Polícia"
+          ? reserveAll
+          : reserveAll.filter((n) => +new Date(n.publishedAt) >= reserveCutoff);
+      if (reserve.length > 0) {
         return {
           items: reserve,
           error: `${result.error ?? `${source.name}: sem itens`} (mantidas ${reserve.length} notícias da última coleta boa)`,
