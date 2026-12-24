@@ -228,9 +228,18 @@ function looksEnglish(text: string): boolean {
 // 2026-12-19 o Correio 24h voltou sem a palavra "horóscopo" no título
 // ("...movimentam a vida dos signos", "Frase do dia...", "tire sua
 // sorte do dia"), então esses formatos diários também saem.
-const ASTROLOGY_RE = /\b(tarot|tarô|horóscopo|horoscopo|astrologia|mapa astral|signos|frase do dia|sorte do dia|número da sorte|mensagem do dia)\b/i;
+// Em 2026-12-23 vazou outro formato automático: "Previsão do tempo
+// hoje para <cidade>" do G1 Bahia (16 dos 18 itens da fonte, cidades
+// aleatórias) e encabeçando Jacobina com previsão de dias atrás. O
+// clima de Jacobina já tem lugar próprio no portal; previsão
+// automática de cidade não é notícia e sai de todas as seções.
+// Em 2026-12-24 o horóscopo do Correio 24h voltou com título neutro
+// ("Hoje (24 de dezembro), a véspera de Natal traz reencontros..."),
+// mas a imagem entrega: "signos-e-horoscopo". O filtro olha título e
+// imagem.
+const ASTROLOGY_RE = /\b(tarot|tarô|horóscopo|horoscopo|astrologia|mapa astral|signos|frase do dia|sorte do dia|número da sorte|mensagem do dia)\b|previsão do tempo hoje para/i;
 export function filterAstrologyOut(items: NewsItem[]): NewsItem[] {
-  return items.filter((i) => !ASTROLOGY_RE.test(i.title));
+  return items.filter((i) => !ASTROLOGY_RE.test(`${i.title} ${i.image ?? ""}`));
 }
 
 export function filterEnglishOut(items: NewsItem[]): NewsItem[] {
