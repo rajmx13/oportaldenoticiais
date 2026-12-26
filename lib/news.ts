@@ -172,26 +172,90 @@ async function fetchSource(source: NewsSource): Promise<{ items: NewsItem[]; err
   }
 }
 
+// Mesma notícia não repete, mesmo vindo de outro portal ou caindo em
+// outra seção (pedido do Joselito em 2026-12-26: a mesma manchete
+// aparecia em Brasil, Política e Economia ao mesmo tempo). Dois
+// títulos são a mesma notícia quando compartilham a maioria das
+// palavras significativas. Guardas contra apagar notícia diferente
+// parecida: nomes próprios conflitantes (ex.: "carros da Geely" x
+// "carros da Ford") ou números diferentes no título (ex.: pesquisa
+// com 32% x 40%) mantêm as duas. Fica uma cópia só, preferindo a
+// seção local (Jacobina, Polícia, Bahia), depois a que tem imagem,
+// depois a mais recente.
+const TITLE_STOP = new Set(
+  "de da do das dos em no na nos nas a o as os e para com por que ao aos um uma se sua seu como mais apos sobre entre foi sao diz".split(" "),
+);
+function titleWords(title: string): Set<string> {
+  return new Set(
+    normalizeTitle(title)
+      .split(" ")
+      .filter((w) => w.length > 2 && !TITLE_STOP.has(w)),
+  );
+}
+function properNames(title: string): Set<string> {
+  return new Set(
+    (title.match(/\b[A-ZÁÉÍÓÚÂÊÔÃÕÇ][a-záéíóúâêôãõç]{2,}/g) ?? []).map((w) =>
+      w.toLowerCase(),
+    ),
+  );
+}
+function titleNumbers(title: string): Set<string> {
+  return new Set(title.match(/\d+/g) ?? []);
+}
+interface TitleSignature {
+  words: Set<string>;
+  proper: Set<string>;
+  numbers: Set<string>;
+}
+function titleSignature(title: string): TitleSignature {
+  return {
+    words: titleWords(title),
+    proper: properNames(title),
+    numbers: titleNumbers(title),
+  };
+}
+function sameStory(a: TitleSignature, b: TitleSignature): boolean {
+  const wa = a.words;
+  const wb = b.words;
+  const shared = [...wa].filter((w) => wb.has(w)).length;
+  const union = new Set([...wa, ...wb]).size;
+  if (union === 0 || shared < 4 || shared / union < 0.6) return false;
+  const pa = a.proper;
+  const pb = b.proper;
+  if ([...pa].some((w) => !pb.has(w)) && [...pb].some((w) => !pa.has(w)))
+    return false;
+  const na = a.numbers;
+  const nb = b.numbers;
+  if (na.size > 0 && nb.size > 0 && [...na].some((n) => !nb.has(n)))
+    return false;
+  return true;
+}
+const CATEGORY_PRIORITY: Record<string, number> = {
+  Jacobina: 0,
+  "Polícia": 1,
+  Bahia: 2,
+};
 export function dedupeAndGroup(items: NewsItem[]): NewsItem[] {
-  const seen = new Map<string, NewsItem>();
-  const groups = new Map<string, string>();
-  for (const item of items) {
-    // Deduplica por título similar (primeiras 8 palavras normalizadas).
-    const key = normalizeTitle(item.title).split(" ").slice(0, 8).join(" ");
-    const existing = seen.get(key);
-    if (existing) {
-      // Agrupa coberturas do mesmo fato: mantém a mais recente como principal.
-      const gid = existing.groupId ?? existing.id;
-      item.groupId = gid; existing.groupId = gid;
-      groups.set(gid, gid);
-      if (new Date(item.publishedAt) > new Date(existing.publishedAt)) {
-        seen.set(key, { ...item, groupId: gid });
-      }
-      continue;
-    }
-    seen.set(key, item);
+  const ordered = [...items].sort((a, b) => {
+    const pa = CATEGORY_PRIORITY[a.category] ?? 3;
+    const pb = CATEGORY_PRIORITY[b.category] ?? 3;
+    if (pa !== pb) return pa - pb;
+    const ia = a.image ? 0 : 1;
+    const ib = b.image ? 0 : 1;
+    if (ia !== ib) return ia - ib;
+    return +new Date(b.publishedAt) - +new Date(a.publishedAt);
+  });
+  const kept: NewsItem[] = [];
+  const keptSignatures: TitleSignature[] = [];
+  for (const item of ordered) {
+    const signature = titleSignature(item.title);
+    if (keptSignatures.some((k) => sameStory(signature, k))) continue;
+    kept.push(item);
+    keptSignatures.push(signature);
   }
-  return [...seen.values()].sort((a, b) => +new Date(b.publishedAt) - +new Date(a.publishedAt));
+  return kept.sort(
+    (a, b) => +new Date(b.publishedAt) - +new Date(a.publishedAt),
+  );
 }
 
 export function prioritizeLast24h(items: NewsItem[]): NewsItem[] {
