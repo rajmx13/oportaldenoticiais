@@ -250,6 +250,28 @@ export function dedupeAndGroup(items: NewsItem[]): NewsItem[] {
   for (const item of ordered) {
     const signature = titleSignature(item.title);
     if (keptSignatures.some((k) => sameStory(signature, k))) continue;
+    // Mesmo fato com manchetes diferentes: no máximo 2 notícias por
+    // fato no portal inteiro (Joselito apertou a regra em
+    // 2026-12-26). Fato = dois ou mais nomes próprios em comum e
+    // títulos parecidos. Jacobina e Polícia nunca saem por esta
+    // regra: notícia local é escassa e tem prioridade.
+    if (item.category !== "Jacobina" && item.category !== "Polícia") {
+      let eventMatches = 0;
+      for (const k of keptSignatures) {
+        const sharedProper = [...signature.proper].filter((w) =>
+          k.proper.has(w),
+        ).length;
+        if (sharedProper < 2) continue;
+        const shared = [...signature.words].filter((w) =>
+          k.words.has(w),
+        ).length;
+        const union = new Set([...signature.words, ...k.words]).size;
+        if (shared >= 4 && union > 0 && shared / union >= 0.25)
+          eventMatches++;
+        if (eventMatches >= 2) break;
+      }
+      if (eventMatches >= 2) continue;
+    }
     kept.push(item);
     keptSignatures.push(signature);
   }
