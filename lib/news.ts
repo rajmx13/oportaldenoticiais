@@ -328,6 +328,22 @@ export function filterAstrologyOut(items: NewsItem[]): NewsItem[] {
   return items.filter((i) => !ASTROLOGY_RE.test(`${i.title} ${i.image ?? ""}`));
 }
 
+// Anúncio não é notícia: em 2026-12-28 o feed do Augusto Urgente
+// (fonte local de Jacobina desde 2026-12-26) trouxe propaganda no
+// meio das notícias — "Campus Água Mineral e Gás em Jacobina: faça
+// seu pedido pelo (74) 98104-2633" e a campanha "Mega Natal"
+// pedindo cupom nas lojas participantes, ambas entre os primeiros
+// itens da seção Jacobina. Sai só o formato de venda: telefone no
+// título ou frase de pedido/cupom. Notícia real que apenas cita um
+// telefone no texto (disque-denúncia etc.) continua entrando.
+const AD_TITLE_RE = /\(\d{2}\)\s?9?\d{4}-\d{4}|faça seu pedido|peça já|ligue agora/i;
+const AD_TEXT_RE = /faça seu pedido|peça seu cupom|compre nas lojas participantes/i;
+export function filterAdsOut(items: NewsItem[]): NewsItem[] {
+  return items.filter(
+    (i) => !AD_TITLE_RE.test(i.title) && !AD_TEXT_RE.test(`${i.title} ${i.summary}`),
+  );
+}
+
 export function filterEnglishOut(items: NewsItem[]): NewsItem[] {
   return items.filter(
     (i) =>
@@ -443,7 +459,7 @@ export async function collectNews(sources: NewsSource[] = DEFAULT_SOURCES): Prom
     const results = await fetchAllSources(active);
     const all = results.flatMap((r) => r.items);
     const errors = results.flatMap((r) => (r.error ? [r.error] : []));
-    const deduped = filterStaleSections(filterAstrologyOut(filterEnglishOut(prioritizeLast24h(dedupeAndGroup(all)))));
+    const deduped = filterStaleSections(filterAdsOut(filterAstrologyOut(filterEnglishOut(prioritizeLast24h(dedupeAndGroup(all))))));
     const logs: CollectionLog[] = active.map((s, i) => ({
       at: new Date().toISOString(),
       category: s.category,
